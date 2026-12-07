@@ -1,6 +1,5 @@
 .claude/*
 !.claude/skills/
 .context/
-.osgrep/
 .vscode/
 .rumdl_cache/
