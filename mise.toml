@@ -38,4 +38,11 @@ f=.git/hooks/pre-commit
 if [ -f "$f" ] && ! grep -q mise/shims "$f"; then
   { head -1 "$f"; echo 'export PATH="$HOME/.local/share/mise/shims:/usr/local/bin:$PATH"'; tail -n +2 "$f"; } > "$f.new" && mv "$f.new" "$f" && chmod +x "$f"
 fi
+# On newer git, hk installs a config hook (hook.hk-pre-commit.command) instead of the file above. Give it the same
+# PATH, so the shim picks the hk pinned here rather than another hk earlier on PATH, which cannot read hk.pkl.
+c=$(git config --get hook.hk-pre-commit.command || true)
+case "$c" in
+  "" | *mise/shims*) ;;
+  *) git config hook.hk-pre-commit.command "$(printf '%s' "$c" | sed 's#|| hk #|| PATH="$HOME/.local/share/mise/shims:/usr/local/bin:$PATH" hk #')" ;;
+esac
 '''
