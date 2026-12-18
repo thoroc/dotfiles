@@ -31,6 +31,9 @@
 [includeIf "gitdir:{{ .chezmoi.homeDir }}/{{ dig "gitlab_projects_dir" "Projects/gitlab" . }}/"]
 	path = {{ .chezmoi.homeDir }}/.config/gitconfig/.gitconfig_gitlab
 
+[includeIf "gitdir:{{ .chezmoi.homeDir }}/Projects/{{ dig "gh_projects_dir" "github" . }}/"]
+	path = {{ .chezmoi.homeDir }}/.config/gitconfig/.gitconfig_github
+
 [alias]
 	dev = "!f() { git stash && co develop && git pull && git co - && git rebase develop && git stash pop; }; f"
 	fetch = fetch --prune

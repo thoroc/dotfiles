@@ -274,6 +274,9 @@ email = {{ $email | quote }}
 [data.user.github]
 name = {{ $gh_username | quote }}
 email = {{ $gh_email | quote }}
+{{- with dig "user" "github" "signing_key" "" $d }}
+signing_key = {{ . | quote }}
+{{- end }}
 
 [data.tools]
 # one of "oh-my-posh" or "none"
