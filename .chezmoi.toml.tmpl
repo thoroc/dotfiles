@@ -11,6 +11,7 @@
 {{- $gh_email         := promptStringOnce $d "user.github.email" "GitHub email address"                                                  $email -}}
 {{- $gh_username      := promptStringOnce $d "user.github.name"  "GitHub username"                                                       "john.doe" -}}
 {{- $gh_projects_dir  := promptStringOnce $d "gh_projects_dir"   "GitHub project directory (name of directory for the GitHub projects)"  "github" -}}
+{{- $gitlab_projects_dir := promptStringOnce $d "gitlab_projects_dir" "Work git directory under your home (repositories in it use the work identity)" "Projects/gitlab" -}}
 
 {{- $os_shell := promptStringOnce $d "os_shell" "Enter your shell" "zsh"}}
 
@@ -264,6 +265,7 @@ os_shell = "/bin/{{ base $os_shell }}"
 homebrew_prefix = {{ $homebrew_prefix | quote }}
 projects_dir = {{ $projects_dir | quote }}
 gh_projects_dir = {{ $gh_projects_dir | quote }}
+gitlab_projects_dir = {{ $gitlab_projects_dir | quote }}
 
 [data.user.work]
 name = {{ $username | quote }}
