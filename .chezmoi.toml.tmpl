@@ -224,11 +224,15 @@
 {{- $instal_firefox := false -}}
 {{- $instal_chrome := false -}}
 {{- $instal_edge := false -}}
+{{- $instal_opera := false -}}
+{{- $instal_vivaldi := false -}}
 {{- if $darwin -}}
 {{-   $instal_brave   = promptBoolOnce $d "tools.install.browser.brave"   "Install Brave browser (Y/n)"   false -}}
 {{-   $instal_firefox = promptBoolOnce $d "tools.install.browser.firefox" "Install Firefox browser (Y/n)" true -}}
 {{-   $instal_chrome  = promptBoolOnce $d "tools.install.browser.chrome"  "Install Chrome browser (Y/n)"  true -}}
 {{-   $instal_edge    = promptBoolOnce $d "tools.install.browser.edge"    "Install Edge browser (Y/n)"    false -}}
+{{-   $instal_opera   = promptBoolOnce $d "tools.install.browser.opera"   "Install Opera browser (y/N)"   false -}}
+{{-   $instal_vivaldi = promptBoolOnce $d "tools.install.browser.vivaldi" "Install Vivaldi browser (y/N)" false -}}
 {{- end -}}
 
 {{- /* Container runtime: exactly one of Docker Desktop, OrbStack or Colima (or none). A stored or defaults-file answer wins. Otherwise an installed runtime is used without asking; if several are installed, ask which one; if none is, ask with Docker Desktop as the default. */ -}}
@@ -368,6 +372,8 @@ brave = {{ $instal_brave }}
 firefox = {{ $instal_firefox }}
 chrome = {{ $instal_chrome }}
 edge = {{ $instal_edge }}
+opera = {{ $instal_opera }}
+vivaldi = {{ $instal_vivaldi }}
 
 [data.tools.install.container]
 docker = {{ eq $container "docker" }}

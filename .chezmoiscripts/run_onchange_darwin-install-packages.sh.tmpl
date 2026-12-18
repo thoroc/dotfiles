@@ -17,7 +17,9 @@ cask "google-chrome"
 {{ end }}
 {{ if eq .tools.install.browser.edge true }}
 cask "microsoft-edge"
-{{ end }}
+{{ end }}{{ if dig "tools" "install" "browser" "opera" false . }}
+cask "opera"{{ end }}{{ if dig "tools" "install" "browser" "vivaldi" false . }}
+cask "vivaldi"{{ end }}
 {{ if eq .lang.java.jenv true }}
 brew "jenv"
 {{ end }}
