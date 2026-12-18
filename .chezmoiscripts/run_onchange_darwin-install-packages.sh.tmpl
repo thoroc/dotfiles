@@ -19,7 +19,8 @@ cask "google-chrome"
 cask "microsoft-edge"
 {{ end }}{{ if dig "tools" "install" "browser" "opera" false . }}
 cask "opera"{{ end }}{{ if dig "tools" "install" "browser" "vivaldi" false . }}
-cask "vivaldi"{{ end }}
+cask "vivaldi"{{ end }}{{ if eq (dig "tools" "prompt" "oh-my-posh" .) "powerlevel10k" }}
+brew "powerlevel10k"{{ end }}
 {{ if eq .lang.java.jenv true }}
 brew "jenv"
 {{ end }}

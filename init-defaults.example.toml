@@ -7,7 +7,7 @@
 
 [tools]
 # "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in, installs nothing)
-prompt = "oh-my-posh" # "oh-my-posh" or "none"
+prompt = "oh-my-posh" # "oh-my-posh", "powerlevel10k" or "none"
 ls = "eza"           # "eza", "lsd" or "none"
 terminal = "iterm2"
 # Editors/IDEs by Homebrew cask name: "visual-studio-code", "zed", "cursor", "vscodium", "sublime-text", "webstorm",

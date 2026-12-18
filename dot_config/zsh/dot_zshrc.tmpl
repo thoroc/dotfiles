@@ -86,6 +86,16 @@ fi
 if command -v oh-my-posh &>/dev/null; then
   eval "$(oh-my-posh init zsh --config {{ .chezmoi.homeDir }}/.config/oh-my-posh/theme.omp.json)"
 fi
+{{ else if eq $prompt "powerlevel10k" }}
+# ---------------------------------------------------------------------------------------------------------------------
+# powerlevel10k: https://github.com/romkatv/powerlevel10k (installed with Homebrew on macOS)
+# Run `p10k configure` once to create ~/.p10k.zsh.
+# ---------------------------------------------------------------------------------------------------------------------
+{{- if eq .chezmoi.os "darwin" }}
+p10k_theme="{{ .homebrew_prefix }}/share/powerlevel10k/powerlevel10k.zsh-theme"
+[ -f "$p10k_theme" ] && source "$p10k_theme"
+{{- end }}
+[ -f ~/.p10k.zsh ] && source ~/.p10k.zsh
 {{ end }}
 
 # PATH deduplication

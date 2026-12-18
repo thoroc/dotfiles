@@ -64,7 +64,7 @@
 {{- end -}}
 
 {{- /* Shell prompt and ls replacement: one choice each ("none" keeps the shell default and installs nothing) */ -}}
-{{- $prompt := promptChoiceOnce $d "tools.prompt" "Shell prompt" (list "oh-my-posh" "none") "oh-my-posh" -}}
+{{- $prompt := promptChoiceOnce $d "tools.prompt" "Shell prompt" (list "oh-my-posh" "powerlevel10k" "none") "oh-my-posh" -}}
 {{- $ls     := promptChoiceOnce $d "tools.ls"     "ls replacement" (list "eza" "lsd" "none") "eza" -}}
 
 {{- /* Terminal emulator: pick one ("terminal" is the built-in Terminal.app, nothing is installed for it) */ -}}
@@ -294,7 +294,7 @@ github_remote_patterns = {{ . | toJson }}
 {{- end }}
 
 [data.tools]
-# one of "oh-my-posh" or "none"
+# one of "oh-my-posh", "powerlevel10k" or "none"
 prompt = {{ $prompt | quote }}
 # one of "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in Terminal.app); "none" on Linux
 terminal = {{ $terminal | quote }}

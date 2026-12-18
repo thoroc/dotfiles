@@ -100,12 +100,14 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   already in `/Applications` are enabled without asking and the install script skips them
   (`[ -d app ] || brew install --cask`). Verify a cask's arch requirement
   (`brew info --json=v2 --cask X | jq '.casks[0].depends_on'`) before offering it on Intel.
-- **Prompt and ls replacement** are single choices (`tools.prompt`: `oh-my-posh` | `none`, default `oh-my-posh`;
-  `tools.ls`: `eza` | `lsd` | `none`, default `eza`). They gate the mise entries (`dot_config/mise/config.toml.tmpl`),
-  the zprofile init block, the aliases, and the `.config/oh-my-posh` and `.config/lsd` applies (`.chezmoiignore`).
-  Templates read them with `dig` and defaults equal to the previous behaviour, so older configs keep working. The old
-  `tools.enable.lsd`/`eza`/`dasel` toggles (dasel was never consumed) and the unused `tools.list`, `tools.shell` and
-  `tools.editor` keys are gone; stale values in an existing `chezmoi.toml` are harmless.
+- **Prompt and ls replacement** are single choices (`tools.prompt`: `oh-my-posh` | `powerlevel10k` | `none`, default
+  `oh-my-posh`; `tools.ls`: `eza` | `lsd` | `none`, default `eza`). They gate the mise entries
+  (`dot_config/mise/config.toml.tmpl`), the zprofile init block, the aliases, and the `.config/oh-my-posh` and
+  `.config/lsd` applies (`.chezmoiignore`). `powerlevel10k` is installed with Homebrew on macOS and sourced in `.zshrc`,
+  with `~/.p10k.zsh` (from `p10k configure`) when it exists; that file is not managed. Templates read them with `dig`
+  and defaults equal to the previous behaviour, so older configs keep working. The old `tools.enable.lsd`/`eza`/`dasel`
+  toggles (dasel was never consumed) and the unused `tools.list`, `tools.shell` and `tools.editor` keys are gone; stale
+  values in an existing `chezmoi.toml` are harmless.
 - **Terminal emulator** is one `promptChoiceOnce` (`tools.terminal`, default `iterm2`) whose value is also the Homebrew
   cask name, installed by `run_onchange_darwin-install-packages`; `terminal` (Terminal.app) installs nothing. Adding a
   terminal means adding it to the choice list in `.chezmoi.toml.tmpl` after confirming the cask name, and its app path
