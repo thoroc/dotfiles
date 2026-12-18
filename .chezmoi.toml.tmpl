@@ -40,6 +40,8 @@
 {{- $ai_gemini   := promptBoolOnce $d "tools.ai.gemini"   "Install Gemini CLI (y/N)"  false -}}
 {{- $ai_codex    := promptBoolOnce $d "tools.ai.codex"    "Install Codex CLI (y/N)"   false -}}
 {{- $ai_opencode := promptBoolOnce $d "tools.ai.opencode" "Install opencode (y/N)"    false -}}
+{{- $ai_antigravity := promptBoolOnce $d "tools.ai.antigravity" "Install Antigravity CLI (y/N)" false -}}
+{{- $ai_mistral  := promptBoolOnce $d "tools.ai.mistral"  "Install Mistral CLI (y/N)"  false -}}
 
 {{- /* Notes tools: any combination, including none */ -}}
 {{- $notes_obsidian := promptBoolOnce $d "tools.notes.obsidian" "Use Obsidian for notes (y/N)" false -}}
@@ -331,6 +333,8 @@ claude = {{ $ai_claude }}
 gemini = {{ $ai_gemini }}
 codex = {{ $ai_codex }}
 opencode = {{ $ai_opencode }}
+antigravity = {{ $ai_antigravity }}
+mistral = {{ $ai_mistral }}
 
 [data.tools.notes]
 obsidian = {{ $notes_obsidian }}

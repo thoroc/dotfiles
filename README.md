@@ -85,13 +85,11 @@ Editors and IDEs are a multi-select that defaults to Visual Studio Code only. Al
 Sublime Text, WebStorm, IntelliJ IDEA and PyCharm; each selected one is installed as a Homebrew cask. In
 `init-defaults.toml` the key is `tools.editors`, a list of cask names.
 
-AI coding assistants (Claude Code, Gemini CLI, Codex CLI, opencode) are independent yes/no answers that default to no.
-Gemini CLI and Codex CLI are installed through `mise` (npm backend). Claude Code and opencode are installed only when
-missing: the install script checks `~/.local/bin/claude` and `~/.opencode/bin/opencode` as well as the PATH (those
-directories are not on the PATH inside chezmoi scripts), runs the official installer, and falls back to Homebrew with a
-warning if that fails. On Intel the opencode formula has no bottle and Homebrew would compile llvm from source (hours),
-so abort that fallback and install it by hand. Only Claude Code has managed config so far (see below), and it is applied
-only when Claude Code is enabled.
+AI coding assistants (Claude Code, Gemini CLI, Codex CLI, opencode, Antigravity CLI, Mistral CLI) are independent yes/no
+answers that default to no. Everything except Claude Code is installed through `mise`. Claude Code is installed only
+when missing: the install script checks `~/.local/bin/claude` as well as the PATH (that directory is not on the PATH
+inside chezmoi scripts), runs the official installer, and falls back to Homebrew with a warning if that fails. Only
+Claude Code has managed config so far (see below), and it is applied only when Claude Code is enabled.
 
 Notes tools (Obsidian, Notion, Logseq) are independent yes/no answers, so any combination works, including none.
 Obsidian additionally asks for a vault path and Logseq for a graph path; neither is asked unless that tool is selected.

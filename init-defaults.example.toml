@@ -19,6 +19,8 @@ claude = false
 gemini = false
 codex = false
 opencode = false
+antigravity = false
+mistral = false
 
 [tools.notes]
 obsidian = false

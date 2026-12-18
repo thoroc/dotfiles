@@ -8,6 +8,9 @@
 "github:thoroc/git-mirror" = "latest"
 {{ end -}}
 "github:DeusData/codebase-memory-mcp" = "latest"
+{{ if dig "tools" "ai" "mistral" false . -}}
+"github:mistralai/cli" = "latest"
+{{ end -}}
 "github:golangci/golangci-lint" = "latest"
 "github:jmespath/jp" = "latest"
 "github:mike-engel/jwt-cli" = "latest"
@@ -33,6 +36,9 @@
 {{ end -}}
 "pipx:virtualenv" = "latest"
 act = "latest"
+{{ if dig "tools" "ai" "antigravity" false . -}}
+antigravity-cli = "latest"
+{{ end -}}
 ansible = "latest"
 aws-cli = "latest"
 aws-sam-cli = "latest"
@@ -69,6 +75,9 @@ lsd = "latest"
 {{ end -}}
 {{ if eq (dig "lang" "nodejs" "manager" "mise" .) "mise" -}}
 node = "latest"
+{{ end -}}
+{{ if dig "tools" "ai" "opencode" false . -}}
+opencode = "latest"
 {{ end -}}
 perl = "latest"
 pipx = "latest"

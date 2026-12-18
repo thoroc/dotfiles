@@ -110,15 +110,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   checks for an existing list with `dig`/`kindIs "slice"` and only then calls `promptMultichoice`. Templates read it
   with `dig "tools" "editors" (list "visual-studio-code") .` so older configs keep working. To test the prompt use
   `--promptMultichoice "Editors/IDEs to install=zed/cursor"` (values are `/`-separated).
-- **AI coding assistants** are four independent toggles in `.chezmoi.toml.tmpl`
-  (`tools.ai.claude|gemini|codex|opencode`, default false). Gemini and Codex are installed via mise
-  (`dot_config/mise/config.toml.tmpl` gates each npm entry on its toggle). Claude Code and opencode ship their own
-  installers and are usually already present, so the install script only runs `brew install` for them when `command -v`
-  finds nothing. Never add an install for something already provided another way. `dot_claude/` is applied only when
-  `tools.ai.claude` is true (a templated `.claude` ignore in `.chezmoiignore`). Gemini, Codex and opencode have no
-  managed config yet; add it under `dot_gemini/`, `dot_codex/` or `dot_config/opencode/` and gate it the same way.
-  Existing machines must run `mise run init` to answer the new prompts: until then the `dig` defaults treat every
-  assistant as off.
+- **AI coding assistants** are six independent toggles in `.chezmoi.toml.tmpl`
+  (`tools.ai.claude|gemini|codex|opencode|antigravity|mistral`, default false). All but Claude Code are installed via
+  mise (`dot_config/mise/config.toml.tmpl` gates each entry on its toggle: the npm gemini and codex packages,
+  `opencode`, `antigravity-cli` and `github:mistralai/cli`). Claude Code ships its own installer and is usually already
+  present, so the install script only runs it when `command -v` finds nothing. Never add an install for something
+  already provided another way. `dot_claude/` is applied only when `tools.ai.claude` is true (a templated `.claude`
+  ignore in `.chezmoiignore`). Gemini, Codex, opencode, Antigravity and Mistral have no managed config yet; add it under
+  `dot_gemini/`, `dot_codex/` or `dot_config/opencode/` and gate it the same way. Existing machines must run
+  `mise run init` to answer the new prompts: until then the `dig` defaults treat every assistant as off.
 - **JS package managers** are the multi-select `tools.js_pm` (`bun`, `pnpm`, `yarn`, `deno`; default `bun`). NodeJS is
   separate (detected under `lang`). It gates the mise entries, the `PNPM_HOME` PATH block in `dot_common.zsh.tmpl` and
   the `yarn` alias. Templates read it with `dig "tools" "js_pm" (list "bun" "pnpm") .` so older configs keep the old bun
