@@ -1,0 +1,14 @@
+// Rendered by chezmoi from the [finicky] table of init-defaults.toml (see init-defaults.example.toml); edit the values
+// there, not here. The placeholders below are used when a key is missing.
+{{- $f := dig "finicky" (dict) . }}
+export const ATLASSIAN_CANONICAL = {{ dig "atlassian_canonical" "your-canonical-subdomain" $f | toJson }};
+export const ATLASSIAN_REDIRECT_SUBDOMAINS: string[] = {{ dig "atlassian_redirect_subdomains" (list "old-subdomain-1" "old-subdomain-2") $f | toJson }};
+export const SHAREPOINT_TENANT = {{ dig "sharepoint_tenant" "your-sharepoint-tenant" $f | toJson }};
+export const OPSGENIE_HOST = {{ dig "opsgenie_host" "your-org.app.opsgenie.com" $f | toJson }};
+export const GITLAB_ORG_PATH = {{ dig "gitlab_org_path" "/your-gitlab-org/" $f | toJson }};
+export const INTERNAL_AWS_DOMAIN = {{ dig "internal_aws_domain" "your-internal.aws-domain.com" $f | toJson }};
+export const INTRANET_HOST = {{ dig "intranet_host" "intranet.your-domain.com" $f | toJson }};
+export const REFINED_SITE_DOMAIN = {{ dig "refined_site_domain" "your-workspace.refined.site" $f | toJson }};
+export const GITLAB_PAGES_HOST = {{ dig "gitlab_pages_host" "your-group.gitlab.io" $f | toJson }};
+// Chrome profile display name (not the folder name) that Microsoft sign-in links open in.
+export const CHROME_WORK_PROFILE = {{ dig "chrome_work_profile" "your-chrome-profile-name" $f | toJson }};
