@@ -1,5 +1,7 @@
 [global]
 disable = ["MD024", "MD007", "MD029", "MD030"]
+# dot_config/finicky is a project with its own docs and conventions
+exclude = ["dot_config/finicky/**"]
 
 [MD013]
 code-blocks = false
