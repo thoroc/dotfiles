@@ -10,10 +10,9 @@ Applist.txt
 init-defaults.example.toml
 renovate.json
 
-# macOS-only files: the OneDrive LaunchAgent (Library/) and the Homebrew Brewfile symlink
+# macOS-only files: the OneDrive LaunchAgent (Library/)
 {{ if ne .chezmoi.os "darwin" -}}
 Library
-.Brewfile
 {{ end -}}
 
 # fnox on Linux needs an age recipient (secrets.age_recipient); without one there is nothing valid to write

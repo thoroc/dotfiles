@@ -42,7 +42,7 @@ Homebrew is installed automatically by the configure script if missing.
 Run:
 
 ```sh
-git clone https://github.com/thoroc/.dotfiles ~/.dotfiles
+git clone https://github.com/thoroc/dotfiles ~/.dotfiles
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --source ~/.dotfiles
 ```
 
@@ -104,7 +104,7 @@ those yourself.
 ## What gets applied
 
 - Shell config (zsh, aliases, oh-my-posh theme), git config, `lsd`, `fnox`, `mise` and vim config
-- `.Brewfile` (linked to `~/.config/homebrew/.Brewfile`) and a toggle-driven `brew bundle` on every change
+- A toggle-driven `brew bundle` on every change (the repo `Brewfile` is a reference list and is not applied)
 - One container runtime (Docker Desktop, OrbStack, Colima or none); PATH and aliases are only generated for the one you
   choose, and one that is already installed is used without asking
 - macOS defaults (dock, Finder, screenshots, software update, TouchID for sudo) via `run_onchange` scripts

@@ -33,8 +33,7 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   machines keep old answers until the key is removed from their config.
 - **chezmoi naming conventions** determine targets: `dot_` -> `.`, `private_` -> restricted permissions,
   `symlink_*.tmpl` -> a symlink whose target is the rendered content (e.g. `symlink_dot_zshrc.tmpl` links `~/.zshrc` to
-  `~/.config/zsh/.zshrc`; `symlink_dot_Brewfile.tmpl` links to `~/.config/homebrew/.Brewfile`). Shell config therefore
-  lives in `dot_config/zsh/`, not at the home root.
+  `~/.config/zsh/.zshrc`). Shell config therefore lives in `dot_config/zsh/`, not at the home root.
 - **`.chezmoiscripts/`** hold `run_onchange_darwin-*` scripts that re-run whenever their rendered content changes:
   `install-packages` (conditional `brew bundle` driven by the toggles) and `configure-apps` (Homebrew bootstrap, macOS
   `defaults write`, sudo TouchID, dock, etc.). Both are wrapped in `{{ if eq .chezmoi.os "darwin" }}`. Template comment
@@ -42,7 +41,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `tools.ai.claude`) registers `codebase-memory-mcp` at Claude Code's user scope with the `claude` CLI, because
   `~/.claude/.mcp.json` only loads inside `~/.claude`. It is deliberately not `run_onchange_`: it renders empty once
   `~/.claude.json` has the right command, so it retries until it succeeds. The binary path is repeated in
-  `dot_claude/dot_mcp.json.tmpl`; change both.
+  `dot_claude/dot_mcp.json.tmpl`; change both. `run_after_claude-obsidian-venv` follows the same pattern: when
+  `tools.ai.claude` and `tools.notes.obsidian` are on, it creates `~/.claude/venvs/memory` with `uv` and installs the
+  packages the Obsidian scripts import (`mcp`, `numpy`, `sqlite-vec`, `model2vec`), and renders empty once the venv's
+  Python exists. Add a package there when an Obsidian script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
 - **`dot_config/`** holds tool configs: `zsh` (aliases, profile, env, rc), `gitconfig` (main plus github/gitlab
@@ -136,13 +138,13 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **Linux** is supported with mise for CLIs and apt for system basics (no Homebrew).
   `.chezmoiscripts/run_onchange_after_linux-install-packages` (an `after_` script, because `mise install` needs the
   written mise config) installs zsh, git, curl, build tools and age with apt, bootstraps mise with `mise.run`, then runs
-  `mise install`. Everything macOS-only is gated on `.chezmoi.os`: the darwin scripts, `private_Library` and
-  `symlink_dot_Brewfile` (ignored in `.chezmoiignore`), the Homebrew/gnubin/`/Applications` PATH code, `osxkeychain`,
-  and the terminal/browser/editor/LLM/container-app prompts (on Linux `tools.terminal` and `tools.browser` are `"none"`,
-  which also drops the `it2` hooks). `homebrew_prefix` is empty on Linux, so never use it outside a darwin guard. delta
-  is a prebuilt mise tool on Linux (the cargo build is darwin/amd64 only). Shell environment shared by `.zshenv` and
-  `.zshrc` lives once in `dot_config/zsh/dot_common.zsh.tmpl` (sourced by both). fnox uses the keychain on macOS and an
-  age provider on Linux: the public key comes from `secrets.age_recipient` (prompted on Linux, or set in
+  `mise install`. Everything macOS-only is gated on `.chezmoi.os`: the darwin scripts, `private_Library` (ignored in
+  `.chezmoiignore`), the Homebrew/gnubin/`/Applications` PATH code, `osxkeychain`, and the
+  terminal/browser/editor/LLM/container-app prompts (on Linux `tools.terminal` and `tools.browser` are `"none"`, which
+  also drops the `it2` hooks). `homebrew_prefix` is empty on Linux, so never use it outside a darwin guard. delta is a
+  prebuilt mise tool on Linux (the cargo build is darwin/amd64 only). Shell environment shared by `.zshenv` and `.zshrc`
+  lives once in `dot_config/zsh/dot_common.zsh.tmpl` (sourced by both). fnox uses the keychain on macOS and an age
+  provider on Linux: the public key comes from `secrets.age_recipient` (prompted on Linux, or set in
   `init-defaults.toml`, with an optional encrypted `secrets.github_token_age`); without it `.config/fnox` is not
   applied. The classic PAT is exported only as `HOMEBREW_GITHUB_API_TOKEN` and `MISE_GITHUB_TOKEN`, never
   `GITHUB_TOKEN`. gh gets short-lived GitHub App installation tokens as `GH_TOKEN` from the fnox `github-app` lease, via
