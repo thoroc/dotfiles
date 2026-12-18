@@ -144,7 +144,8 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   no other manager provides rustc.
 - **Notes tools** are three independent toggles in `.chezmoi.toml.tmpl` (`tools.notes.obsidian|notion|logseq`).
   `obsidian_vault` and `logseq_graph` paths are only prompted when the matching toggle is on. Only Obsidian is consumed
-  by templates so far; Notion and Logseq are recorded but unused. To test prompts non-interactively:
+  by templates so far (including a guarded `brew install --cask obsidian` when the app is missing); Notion and Logseq
+  are recorded but unused. To test prompts non-interactively:
   `chezmoi execute-template --init --promptBool "<prompt text>=true" < .chezmoi.toml.tmpl` (flags match the prompt text,
   not the key).
 - **Linux** is supported with mise for CLIs and apt for system basics (no Homebrew).
