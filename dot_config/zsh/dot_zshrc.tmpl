@@ -33,6 +33,14 @@ fi
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# zoxide: https://github.com/ajeetdsouza/zoxide
+# Lives here, not in .zprofile: it is installed by mise, which is only on PATH after the activation above, and
+# non-login interactive shells (tmux panes, IDE terminals) never read .zprofile.
+# ---------------------------------------------------------------------------------------------------------------------
+command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # VS Code shell integration
 # ---------------------------------------------------------------------------------------------------------------------
 [[ "$TERM_PROGRAM" == "vscode" ]] && command -v code &>/dev/null && . "$(code --locate-shell-integration-path zsh)"
