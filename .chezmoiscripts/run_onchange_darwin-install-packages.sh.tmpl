@@ -1,4 +1,12 @@
 {{ if eq .chezmoi.os "darwin" -}}
+{{- /* Brewfile lines for the optional tool groups (tools.groups, lists in .chezmoidata/tool-groups.yaml) and apps
+       (tools.apps, cask names). Empty by default, so the rendered script is unchanged and does not re-run. */ -}}
+{{- $extra := list -}}
+{{- range $g := (dig "tools" "groups" (list) .) -}}
+{{-   range (dig $g "brew" (list) $.toolGroups) }}{{ $extra = append $extra (printf "brew %q" .) }}{{ end -}}
+{{-   range (dig $g "cask" (list) $.toolGroups) }}{{ $extra = append $extra (printf "cask %q" .) }}{{ end -}}
+{{- end -}}
+{{- range (dig "tools" "apps" (list) .) }}{{ $extra = append $extra (printf "cask %q" .) }}{{ end -}}
 #!{{ .os_shell }}
 
 eval "$({{ .homebrew_prefix }}/bin/brew shellenv)"
@@ -36,7 +44,8 @@ cask {{ . | quote }}
 {{ if eq (dig "lang" "java" "manager" (ternary "brew" "none" .lang.java.enabled) .) "brew" }}
 brew "openjdk@11"
 brew "openjdk@8"
-{{ end }}
+{{ end }}{{ range $extra }}
+{{ . }}{{ end }}
 EOF
 
 # Container runtime without a cask: only install when missing

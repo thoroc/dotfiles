@@ -62,6 +62,11 @@ logseq = false
 # container = "none"  # "docker", "orbstack", "colima" or "none"
 # llm = []            # "ollama", "jan", "msty" and, on Apple Silicon, "lm-studio"
 
+# Optional tool groups (contents in .chezmoidata/tool-groups.yaml) and GUI apps by cask name; none by default
+# [tools]
+# groups = ["shell", "git"]   # any of "shell", "git", "lint", "lsp", "ai", "cloud", "containers", "security", "dev", "work"
+# apps = ["rectangle", "maccy"]
+
 # Linux only: fnox uses age instead of the keychain. Public key (recipient); empty skips the fnox config.
 # [secrets]
 # age_recipient = "age1..."
