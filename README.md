@@ -42,7 +42,7 @@ Homebrew is installed automatically by the configure script if missing.
 Run:
 
 ```sh
-git clone https://github.com/thoroc/.dotfiles ~/.dotfiles
+git clone https://github.com/thoroc/dotfiles ~/.dotfiles
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --source ~/.dotfiles
 ```
 
