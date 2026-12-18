@@ -39,8 +39,11 @@ alias docker-remove-containers='docker rm $(docker ps -a -q)'
 alias docker-remove-images='docker rmi $(docker images -q)'
 {{ end -}}
 
+{{/* npq-hero comes from "npm:npq" in the mise config, which is rendered under the same NodeJS condition */ -}}
+{{ if ne (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
 # fucked ok, don't question me! node is SHITE
 alias npm="npq-hero"
 {{ if has "yarn" (dig "tools" "js_pm" (list "bun" "pnpm") .) -}}
 alias yarn="NPQ_PKG_MGR=yarn npq-hero"
+{{ end -}}
 {{ end -}}
