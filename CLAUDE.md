@@ -108,10 +108,11 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `tools.editor` keys are gone; stale values in an existing `chezmoi.toml` are harmless.
 - **Terminal emulator** is one `promptChoiceOnce` (`tools.terminal`, default `iterm2`) whose value is also the Homebrew
   cask name, installed by `run_onchange_darwin-install-packages`; `terminal` (Terminal.app) installs nothing. Adding a
-  terminal means adding it to the choice list in `.chezmoi.toml.tmpl` after confirming the cask name. The iTerm2 `it2`
-  agent hooks in `dot_claude/settings.json.tmpl` are only emitted when it is `iterm2` (or unset, for older configs);
-  events that contain only that hook are omitted entirely. The primary browser is a second choice, `tools.browser`
-  (`safari` | `brave` | `firefox` | `chrome` | `edge`, default `safari`), independent of the install toggles.
+  terminal means adding it to the choice list in `.chezmoi.toml.tmpl` after confirming the cask name, and its app path
+  to `$terminals` in the Dock script (a missing entry pins `<no value>`). The iTerm2 `it2` agent hooks in
+  `dot_claude/settings.json.tmpl` are only emitted when it is `iterm2` (or unset, for older configs); events that
+  contain only that hook are omitted entirely. The primary browser is a second choice, `tools.browser` (`safari` |
+  `brave` | `firefox` | `chrome` | `edge`, default `safari`), independent of the install toggles.
   `run_onchange_after_darwin-configure-dock` (after the install script) pins the terminal, that browser and Apps.app in
   the Dock (Finder is always present; Apple's default apps are not pinned).
 - **Editors/IDEs** are a multi-select stored as the list `tools.editors` (cask names, default `visual-studio-code`

@@ -71,7 +71,7 @@
 {{- /* Terminal, browser, editors and the container/LLM apps are macOS desktop apps installed with Homebrew casks: on Linux they are not asked about and stay "none"/empty. */ -}}
 {{- $terminal := "none" -}}
 {{- if $darwin -}}
-{{-   $terminal = promptChoiceOnce $d "tools.terminal" "Terminal emulator" (list "iterm2" "warp" "alacritty" "kitty" "hyper" "wezterm" "terminal") "iterm2" -}}
+{{-   $terminal = promptChoiceOnce $d "tools.terminal" "Terminal emulator" (list "iterm2" "warp" "ghostty" "alacritty" "kitty" "hyper" "wezterm" "terminal") "iterm2" -}}
 {{- end -}}
 {{- /* Primary web browser, pinned in the Dock next to the terminal. Independent of the install toggles below: it may be one that is already installed. */ -}}
 {{- $browser := "none" -}}
@@ -292,7 +292,7 @@ github_remote_patterns = {{ . | toJson }}
 [data.tools]
 # one of "oh-my-posh" or "none"
 prompt = {{ $prompt | quote }}
-# one of "iterm2", "warp", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in Terminal.app); "none" on Linux
+# one of "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in Terminal.app); "none" on Linux
 terminal = {{ $terminal | quote }}
 # primary browser pinned in the Dock: one of "safari", "brave", "firefox", "chrome" or "edge"
 browser = {{ $browser | quote }}
