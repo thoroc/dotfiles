@@ -1,0 +1,16 @@
+{{- $venv := joinPath .chezmoi.homeDir ".claude/venvs/memory" -}}
+{{- if and (dig "tools" "ai" "claude" false .) (dig "tools" "notes" "obsidian" false .) (not (stat (joinPath $venv "bin/python"))) -}}
+#!/bin/sh
+# Python environment for the Obsidian MCP server and hooks (dot_claude/obsidian, dot_claude/settings.json.tmpl).
+# Not run_onchange_: it renders empty once the venv exists, so it retries on each apply until it succeeds and
+# never rebuilds a working venv.
+set -eu
+venv="{{ $venv }}"
+export PATH="{{ .chezmoi.homeDir }}/.local/share/mise/shims:$PATH"
+if ! command -v uv >/dev/null 2>&1; then
+  echo "obsidian venv: uv not found (it comes from the mise config); run 'mise install', then apply again" >&2
+  exit 0
+fi
+uv venv "$venv"
+uv pip install --python "$venv/bin/python" mcp numpy sqlite-vec model2vec
+{{- end }}

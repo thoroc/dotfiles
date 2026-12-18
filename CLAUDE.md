@@ -41,7 +41,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `tools.ai.claude`) registers `codebase-memory-mcp` at Claude Code's user scope with the `claude` CLI, because
   `~/.claude/.mcp.json` only loads inside `~/.claude`. It is deliberately not `run_onchange_`: it renders empty once
   `~/.claude.json` has the right command, so it retries until it succeeds. The binary path is repeated in
-  `dot_claude/dot_mcp.json.tmpl`; change both.
+  `dot_claude/dot_mcp.json.tmpl`; change both. `run_after_claude-obsidian-venv` follows the same pattern: when
+  `tools.ai.claude` and `tools.notes.obsidian` are on, it creates `~/.claude/venvs/memory` with `uv` and installs the
+  packages the Obsidian scripts import (`mcp`, `numpy`, `sqlite-vec`, `model2vec`), and renders empty once the venv's
+  Python exists. Add a package there when an Obsidian script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
 - **`dot_config/`** holds tool configs: `zsh` (aliases, profile, env, rc), `gitconfig` (main plus github/gitlab
