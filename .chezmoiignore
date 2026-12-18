@@ -68,3 +68,7 @@ Library
 {{ if not (has "finicky" (dig "tools" "apps" (list) .)) -}}
 .config/finicky
 {{ end -}}
+# atuin config only with the shell tool group, which installs atuin
+{{ if not (has "shell" (dig "tools" "groups" (list) .)) -}}
+.config/atuin
+{{ end -}}

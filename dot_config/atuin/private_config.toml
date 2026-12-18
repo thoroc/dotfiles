@@ -1,0 +1,13 @@
+# atuin shell history: https://docs.atuin.sh/configuration/config/
+# Only the settings that differ from atuin's defaults. Applied with the "shell" tool group, which installs atuin.
+
+# Run the selected command straight away instead of putting it on the command line first
+enter_accept = true
+
+[sync]
+# Sync with the record store (atuin's newer sync format)
+records = true
+
+[dotfiles]
+# Let atuin manage shell aliases and variables
+enabled = true
