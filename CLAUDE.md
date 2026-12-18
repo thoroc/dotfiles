@@ -60,7 +60,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `init-defaults.example.toml`, repo-only). `.chezmoi.toml.tmpl` reads it itself (`include`/`fromToml`, merged over the
   data as `$d`, which every `prompt*Once` call uses), so listed keys are not prompted and override stored answers. Do
   not rely on `chezmoi init --override-data-file`: it is ignored for prompts (only `execute-template` honours it). Keep
-  emails, vault paths and other private values in that file, not in the repo.
+  emails, vault paths and other private values in that file, not in the repo. A key the template does not write into
+  `[data]` is lost after `init`, so a defaults-file-only key (such as `git.*`) still needs a line in the data table.
+- **Git identities.** The base `[user]` in `dot_config/gitconfig/dot_gitconfig.tmpl` is the GitHub identity. `git.match`
+  (defaults file only, default `gitdir`) chooses how the includes are selected. `gitdir` includes `.gitconfig_gitlab`
+  (work identity) for `~/<gitlab_projects_dir>/` (prompted, default `Projects/gitlab`) and `.gitconfig_github` for
+  `~/Projects/<gh_projects_dir>/`. `remote` uses `includeIf "hasconfig:remote.*.url:…"` with the lists
+  `git.work_remote_patterns` and `git.github_remote_patterns` (git 2.36 or later; older git ignores the condition
+  silently). `.gitconfig_github` signs with `user.github.signing_key`, which defaults to the base key. Real remote
+  patterns belong in `init-defaults.toml`; the repo defaults are placeholders (`acme`).
 - **Already-installed apps are not asked about.** For the container runtime and LLM runners the template uses a stored
   or defaults-file answer first, then treats an existing `/Applications/<App>.app` as yes, and only then prompts
   (`promptChoice`/`promptMultichoice`, not `...Once`, because the answer is derived). Reuse that pattern for other app

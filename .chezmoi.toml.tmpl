@@ -278,6 +278,17 @@ email = {{ $gh_email | quote }}
 signing_key = {{ . | quote }}
 {{- end }}
 
+{{- /* How git picks the work and GitHub identities. Not prompted: set in init-defaults.toml. "gitdir" (default) matches
+       the folder a repository is in; "remote" matches its remote URL with includeIf hasconfig (git 2.36 or later). */}}
+[data.git]
+match = {{ dig "git" "match" "gitdir" $d | quote }}
+{{- with dig "git" "work_remote_patterns" nil $d }}
+work_remote_patterns = {{ . | toJson }}
+{{- end }}
+{{- with dig "git" "github_remote_patterns" nil $d }}
+github_remote_patterns = {{ . | toJson }}
+{{- end }}
+
 [data.tools]
 # one of "oh-my-posh" or "none"
 prompt = {{ $prompt | quote }}

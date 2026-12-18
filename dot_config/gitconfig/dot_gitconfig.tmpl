@@ -28,11 +28,26 @@
 	email = {{ .user.github.email }}
 	signingkey = {{ .chezmoi.homeDir }}/.ssh/id_ed25519.pub
 
+{{/* Identity includes. git.match "gitdir" (default) picks by folder, "remote" by remote URL (git 2.36 or later). */ -}}
+{{ if eq (dig "git" "match" "gitdir" .) "remote" -}}
+{{ range (dig "git" "work_remote_patterns" (list "git@gitlab.com:acme/**" "https://gitlab.com/acme/**") .) -}}
+[includeIf "hasconfig:remote.*.url:{{ . }}"]
+	path = {{ $.chezmoi.homeDir }}/.config/gitconfig/.gitconfig_gitlab
+
+{{ end -}}
+{{ range (dig "git" "github_remote_patterns" (list (printf "git@github.com:%s/**" .user.github.name) (printf "https://github.com/%s/**" .user.github.name)) .) -}}
+[includeIf "hasconfig:remote.*.url:{{ . }}"]
+	path = {{ $.chezmoi.homeDir }}/.config/gitconfig/.gitconfig_github
+
+{{ end -}}
+{{ else -}}
 [includeIf "gitdir:{{ .chezmoi.homeDir }}/{{ dig "gitlab_projects_dir" "Projects/gitlab" . }}/"]
 	path = {{ .chezmoi.homeDir }}/.config/gitconfig/.gitconfig_gitlab
 
 [includeIf "gitdir:{{ .chezmoi.homeDir }}/Projects/{{ dig "gh_projects_dir" "github" . }}/"]
 	path = {{ .chezmoi.homeDir }}/.config/gitconfig/.gitconfig_github
+
+{{ end -}}
 
 [alias]
 	dev = "!f() { git stash && co develop && git pull && git co - && git rebase develop && git stash pop; }; f"
