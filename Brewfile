@@ -112,8 +112,6 @@ brew "ffmpeg"
 brew "findutils"
 # User-friendly command-line shell for UNIX-like operating systems
 brew "fish"
-# Fast and simple Node.js version manager
-brew "fnm"
 # GNU awk utility
 brew "gawk"
 # Toolkit for image loading and pixel buffer manipulation
