@@ -97,6 +97,13 @@ p10k_theme="{{ .homebrew_prefix }}/share/powerlevel10k/powerlevel10k.zsh-theme"
 {{- end }}
 [ -f ~/.p10k.zsh ] && source ~/.p10k.zsh
 {{ end }}
+{{- if eq (dig "lang" "java" "manager" "none" .) "sdkman" }}
+# ---------------------------------------------------------------------------------------------------------------------
+# SDKMAN! (lang.java.manager): its docs ask for this near the end of .zshrc
+# ---------------------------------------------------------------------------------------------------------------------
+export SDKMAN_DIR="$HOME/.sdkman"
+[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+{{ end }}
 
 # PATH deduplication
 typeset -U PATH

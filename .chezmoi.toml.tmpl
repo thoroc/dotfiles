@@ -104,8 +104,8 @@
 {{- /* Lists */ -}}
 
 {{- /* Languages. An installed language is enabled without asking and its source is detected from where it resolves
-       on PATH ("mise", "brew", "rustup", "other"; the /usr/bin stubs count as not installed). For a Homebrew one the user
-       may opt in to moving it to mise. "manager" is who owns installs: mise, brew, rustup, other or none. */ -}}
+       on PATH ("mise", "brew", "rustup", "sdkman", "other"; the /usr/bin stubs count as not installed). For a Homebrew one the user
+       may opt in to moving it to mise. "manager" is who owns installs: mise, brew, rustup, sdkman, other or none. Java can be set to sdkman in init-defaults.toml. */ -}}
 {{- $langSpecs := list
       (dict "key" "nodejs" "label" "NodeJS" "bin" "node"    "default" true)
       (dict "key" "python" "label" "Python" "bin" "python3" "default" true)
@@ -125,6 +125,8 @@
 {{-       $source = "brew" -}}
 {{-     else if contains "/.cargo/" $path -}}
 {{-       $source = "rustup" -}}
+{{-     else if contains "/.sdkman/" $path -}}
+{{-       $source = "sdkman" -}}
 {{-     else if not (hasPrefix "/usr/bin/" $path) -}}
 {{-       $source = "other" -}}
 {{-     end -}}
@@ -150,6 +152,9 @@
 {{-       $manager = "mise" -}}
 {{-     else -}}
 {{-       $manager = $source -}}
+{{-     end -}}
+{{-     if and (eq $spec.key "java") (eq (dig "lang" "java" "manager" "" $d) "sdkman") -}}
+{{-       $manager = "sdkman" -}}
 {{-     end -}}
 {{-   end -}}
 {{-   $_ := set $lang $spec.key (dict "enabled" $enabled "source" $source "migrate" $migrate "manager" $manager) -}}

@@ -50,6 +50,10 @@ command -v colima >/dev/null 2>&1 || brew install colima
 # Obsidian (tools.notes.obsidian): only install when the app is missing
 [ -d /Applications/Obsidian.app ] || brew install --cask obsidian
 {{ end -}}
+{{ if eq (dig "lang" "java" "manager" "none" .) "sdkman" -}}
+# SDKMAN! (lang.java.manager): its installer, without letting it edit the shell rc files (.zshrc loads it)
+[ -d "$HOME/.sdkman" ] || curl -fsSL "https://get.sdkman.io?rcupdate=false" | bash
+{{ end -}}
 # Local LLM runners: only install when the app is not already in /Applications
 {{ $llmApps := dict "ollama" (list "ollama-app" "Ollama.app") "jan" (list "jan" "Jan.app") "msty" (list "msty" "Msty.app") "lm-studio" (list "lm-studio" "LM Studio.app") -}}
 {{ range (dig "tools" "llm" (list) .) -}}

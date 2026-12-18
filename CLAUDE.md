@@ -77,13 +77,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   prompts. Each `prompt*Once` path must match the key the data table writes (the Python prompt used `lang.python.enable`
   while the data key is `enabled`, so it re-prompted on every init).
 - **Languages** are detected, not asked about, when already installed. `.chezmoi.toml.tmpl` resolves each binary with
-  `lookPath`, classifies the path (`mise`, `brew`, `rustup`, `other`; `/usr/bin` stubs are ignored) and writes
-  `lang.<name>.{enabled,source,migrate,manager}`. `manager` (`mise`, `brew`, `rustup`, `other`, `none`) is what
-  consumers read: `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew Java
-  block only when it is `brew`. `migrate` is an opt-in prompt for Homebrew-sourced languages; it drives
-  `run_onchange_after_darwin-migrate-brew-to-mise`, which runs `mise install` then a non-forcing `brew uninstall`
-  (formulae with dependents stay, e.g. `python@3.x` and `openjdk` on most machines). Keep helper prompts (poetry, pyenv,
-  jenv) on the same detect-first rule.
+  `lookPath`, classifies the path (`mise`, `brew`, `rustup`, `sdkman`, `other`; `/usr/bin` stubs are ignored) and writes
+  `lang.<name>.{enabled,source,migrate,manager}`. `manager` (`mise`, `brew`, `rustup`, `sdkman`, `other`, `none`) is
+  what consumers read: `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew
+  Java block only when it is `brew`. Java can be set to `sdkman` with `lang.java.manager = "sdkman"` in
+  `init-defaults.toml` (also detected from a Java under `~/.sdkman`): the install script then runs the SDKMAN! installer
+  (macOS, `rcupdate=false`) when `~/.sdkman` is missing and `.zshrc` loads `sdkman-init.sh` near its end. `migrate` is
+  an opt-in prompt for Homebrew-sourced languages; it drives `run_onchange_after_darwin-migrate-brew-to-mise`, which
+  runs `mise install` then a non-forcing `brew uninstall` (formulae with dependents stay, e.g. `python@3.x` and
+  `openjdk` on most machines). Keep helper prompts (poetry, pyenv, jenv) on the same detect-first rule.
 - **Brew tools moved to mise** are the multi-select `tools.migrate_to_mise` (plain names; mise and Homebrew use the same
   one). Candidates are an allowlist (`$movable` in `.chezmoi.toml.tmpl`) intersected with `brew list --formula`, so
   nothing is offered that is not installed. Only add a tool after proving it installs on both architectures from a
