@@ -84,16 +84,21 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   (`promptChoice`/`promptMultichoice`, not `...Once`, because the answer is derived). Reuse that pattern for other app
   prompts. Each `prompt*Once` path must match the key the data table writes (the Python prompt used `lang.python.enable`
   while the data key is `enabled`, so it re-prompted on every init).
-- **Languages** are detected, not asked about, when already installed. `.chezmoi.toml.tmpl` resolves each binary with
-  `lookPath`, classifies the path (`mise`, `brew`, `rustup`, `sdkman`, `other`; `/usr/bin` stubs are ignored) and writes
-  `lang.<name>.{enabled,source,migrate,manager}`. `manager` (`mise`, `brew`, `rustup`, `sdkman`, `other`, `none`) is
-  what consumers read: `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew
-  Java block only when it is `brew`. Java can be set to `sdkman` with `lang.java.manager = "sdkman"` in
-  `init-defaults.toml` (also detected from a Java under `~/.sdkman`): the install script then runs the SDKMAN! installer
-  (macOS, `rcupdate=false`) when `~/.sdkman` is missing and `.zshrc` loads `sdkman-init.sh` near its end. `migrate` is
-  an opt-in prompt for Homebrew-sourced languages; it drives `run_onchange_after_darwin-migrate-brew-to-mise`, which
-  runs `mise install` then a non-forcing `brew uninstall` (formulae with dependents stay, e.g. `python@3.x` and
-  `openjdk` on most machines). Keep helper prompts (poetry, pyenv, jenv) on the same detect-first rule.
+- **Languages** are detected, not asked about, when already installed. `.chezmoi.toml.tmpl` decides each source in the
+  owner's order: mise first, then Homebrew, then the official installer. It is `mise` when the mise installs folder
+  (`$MISE_DATA_DIR`, else `$XDG_DATA_HOME/mise`, else `~/.local/share/mise`) has a version folder for the language (dot
+  files and dangling `latest` links do not count), `brew` on macOS when `<prefix>/opt/<formula>` exists (keg-only
+  `openjdk` and `python@3.x` included), and otherwise comes from the binary `lookPath` finds (`mise`, `brew`, `rustup`,
+  `sdkman`, `other`; `/usr/bin` stubs are ignored). It writes `lang.<name>.{enabled,source,migrate,manager}`; `source`
+  and `manager` are recomputed at every `init`, so a language with any mise install stays on mise even when Homebrew
+  also has it. `manager` (`mise`, `brew`, `rustup`, `sdkman`, `other`, `none`) is what consumers read:
+  `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew Java block only when
+  it is `brew`. Java can be set to `sdkman` with `lang.java.manager = "sdkman"` in `init-defaults.toml` (also detected
+  from a Java under `~/.sdkman`): the install script then runs the SDKMAN! installer (macOS, `rcupdate=false`) when
+  `~/.sdkman` is missing and `.zshrc` loads `sdkman-init.sh` near its end. `migrate` is an opt-in prompt for
+  Homebrew-sourced languages; it drives `run_onchange_after_darwin-migrate-brew-to-mise`, which runs `mise install` then
+  a non-forcing `brew uninstall` (formulae with dependents stay, e.g. `python@3.x` and `openjdk` on most machines). Keep
+  helper prompts (poetry, pyenv, jenv) on the same detect-first rule.
 - **Brew tools moved to mise** are the multi-select `tools.migrate_to_mise` (plain names; mise and Homebrew use the same
   one). Candidates are an allowlist (`$movable` in `.chezmoi.toml.tmpl`) intersected with `brew list --formula`, so
   nothing is offered that is not installed. Only add a tool after proving it installs on both architectures from a
