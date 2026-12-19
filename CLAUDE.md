@@ -37,14 +37,18 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **`.chezmoiscripts/`** hold `run_onchange_darwin-*` scripts that re-run whenever their rendered content changes:
   `install-packages` (conditional `brew bundle` driven by the toggles) and `configure-apps` (Homebrew bootstrap, macOS
   `defaults write`, sudo TouchID, dock, etc.). Both are wrapped in `{{ if eq .chezmoi.os "darwin" }}`. Template comment
-  or brace errors here break `chezmoi apply` entirely. `run_after_register-claude-mcp` (all platforms, gated on
-  `tools.ai.claude`) registers `codebase-memory-mcp` at Claude Code's user scope with the `claude` CLI, because
-  `~/.claude/.mcp.json` only loads inside `~/.claude`. It is deliberately not `run_onchange_`: it renders empty once
-  `~/.claude.json` has the right command, so it retries until it succeeds. The binary path is repeated in
-  `dot_claude/dot_mcp.json.tmpl`; change both. `run_after_claude-obsidian-venv` follows the same pattern: when
-  `tools.ai.claude` and `tools.notes.obsidian` are on, it creates `~/.claude/venvs/memory` with `uv` and installs the
-  packages the Obsidian scripts import (`mcp`, `numpy`, `sqlite-vec`, `model2vec`), and renders empty once the venv's
-  Python exists. Add a package there when an Obsidian script gains an import.
+  or brace errors here break `chezmoi apply` entirely. `run_onchange_after_darwin-install-mise` installs mise into
+  `~/.local/bin` when it is missing and runs `mise install`, re-running when the mise config template changes (like the
+  Linux script); it reads the classic PAT from the keychain when `MISE_GITHUB_TOKEN` is unset. After-scripts run in
+  target-name order, so it runs before the brew-to-mise migration and the Claude MCP registration.
+  `run_after_register-claude-mcp` (all platforms, gated on `tools.ai.claude`) registers `codebase-memory-mcp` at Claude
+  Code's user scope with the `claude` CLI, because `~/.claude/.mcp.json` only loads inside `~/.claude`. It is
+  deliberately not `run_onchange_`: it renders empty once `~/.claude.json` has the right command, so it retries until it
+  succeeds. The binary path is repeated in `dot_claude/dot_mcp.json.tmpl`; change both. `run_after_claude-obsidian-venv`
+  follows the same pattern: when `tools.ai.claude` and `tools.notes.obsidian` are on, it creates
+  `~/.claude/venvs/memory` with `uv` and installs the packages the Obsidian scripts import (`mcp`, `numpy`,
+  `sqlite-vec`, `model2vec`), and renders empty once the venv's Python exists. Add a package there when an Obsidian
+  script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
 - **`dot_config/`** holds tool configs: `zsh` (aliases, profile, env, rc), `gitconfig` (main plus github/gitlab
