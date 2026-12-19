@@ -109,12 +109,13 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **Colima and local LLM runners.** The container runtime is one choice, `tools.container` (`docker` | `orbstack` |
   `colima` | `none`): exactly one, never several. The booleans under `tools.install.container.*` are derived from it for
   the existing consumers (casks, PATH, aliases). Detection finds Docker.app, OrbStack.app or a `colima` on PATH; one hit
-  is used silently, several hits ask which, none asks with `docker` as the default. Colima is installed with a guarded
-  `brew install colima` and is not in the move-to-mise allowlist, because who runs containers is the user's choice. LLM
-  runners are the multi-select `tools.llm` (`ollama`, `jan`, `msty`, plus `lm-studio` on arm64 only), default none; apps
-  already in `/Applications` are enabled without asking and the install script skips them
-  (`[ -d app ] || brew install --cask`). Verify a cask's arch requirement
-  (`brew info --json=v2 --cask X | jq '.casks[0].depends_on'`) before offering it on Intel.
+  is used silently, several hits ask which, none asks with `docker` as the default. Docker Desktop and OrbStack are
+  installed after the `brew bundle`, only when `/Applications/<App>.app` is missing, because a copy installed outside
+  Homebrew makes `brew bundle` stop. Colima is installed with a guarded `brew install colima` and is not in the
+  move-to-mise allowlist, because who runs containers is the user's choice. LLM runners are the multi-select `tools.llm`
+  (`ollama`, `jan`, `msty`, plus `lm-studio` on arm64 only), default none; apps already in `/Applications` are enabled
+  without asking and the install script skips them (`[ -d app ] || brew install --cask`). Verify a cask's arch
+  requirement (`brew info --json=v2 --cask X | jq '.casks[0].depends_on'`) before offering it on Intel.
 - **Prompt and ls replacement** are single choices (`tools.prompt`: `oh-my-posh` | `powerlevel10k` | `none`, default
   `oh-my-posh`; `tools.ls`: `eza` | `lsd` | `none`, default `eza`). They gate the mise entries
   (`dot_config/mise/config.toml.tmpl`), the zprofile init block, the aliases, and the `.config/oh-my-posh` and
