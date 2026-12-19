@@ -16,8 +16,9 @@
 
 This repository uses [chezmoi](https://www.chezmoi.io/)
 
-**target**: MacOS with webdev emphasis. Linux/Windows are not supported: the install and configure scripts only run on
-darwin.
+**target**: macOS (Intel and Apple Silicon) with a webdev emphasis, and Debian/Ubuntu Linux, where mise installs the
+CLIs, apt the system basics, and the macOS-only parts (apps, Dock, system defaults) are skipped. Windows is not
+supported.
 
 Other repositories using Chezmoi:
 
@@ -122,9 +123,10 @@ outside the repo, so private values such as vault paths are not committed). `che
 that file from the config template; keys in it are used instead of prompting and win over previously stored answers. Set
 `CHEZMOI_INIT_DEFAULTS` to read a different file.
 
-The shell prompt (`oh-my-posh` by default, or `none`) and the `ls` replacement (`eza` by default, `lsd` or `none`) are
-single choices too. Only the selected tool is installed through `mise`, and only its config (the oh-my-posh theme, the
-lsd config) is applied.
+The shell prompt (`oh-my-posh` by default, `powerlevel10k` or `none`) and the `ls` replacement (`eza` by default, `lsd`
+or `none`) are single choices too. Only the selected tool is installed (through `mise`, or Homebrew for powerlevel10k),
+and only its config (the oh-my-posh theme, the lsd config) is applied. For powerlevel10k, run `p10k configure` once to
+create `~/.p10k.zsh`.
 
 Languages (Node, Python, Go, Rust, Java) that are already on the machine are enabled without asking. `init` records
 where each one comes from (`mise`, `brew`, `rustup` or `other`; the `/usr/bin` stubs do not count) and only mise-managed
@@ -132,6 +134,10 @@ or missing languages get a mise entry, so nothing is installed twice. For a Home
 mise: if you accept, `mise install` runs first and the Homebrew formula is then removed unless other formulae depend on
 it (that is reported, never forced). mise has no built-in migration; `mise sync node`/`ruby` can link Homebrew versions
 of those two, but everything else is a fresh `mise install` followed by `brew uninstall`.
+
+Java can also be managed by SDKMAN!: `init` detects a `java` that comes from `~/.sdkman`, or you set
+`lang.java.manager = "sdkman"` in `init-defaults.toml`. The installer only runs when `~/.sdkman` is missing, and Java
+then gets no mise entry.
 
 A few Homebrew tools that mise can provide as prebuilt binaries (currently `d2` and `mas`) can be moved the same way:
 `init` lists the ones you have installed with Homebrew and you pick which to move (none by default). `ffmpeg`, `make`
@@ -143,9 +149,9 @@ installed it is used without asking; if more than one is installed you are asked
 multi-select that defaults to none; any that are already installed are enabled without asking and are never installed a
 second time.
 
-The terminal emulator is a single choice (`iterm2` by default, or `warp`, `alacritty`, `kitty`, `hyper`, `wezterm`,
-`terminal`). The chosen one is installed as a Homebrew cask; `terminal` means the built-in Terminal.app and installs
-nothing.
+The terminal emulator is a single choice (`iterm2` by default, or `ghostty`, `warp`, `alacritty`, `kitty`, `hyper`,
+`wezterm`, `terminal`). The chosen one is installed as a Homebrew cask; `terminal` means the built-in Terminal.app and
+installs nothing.
 
 Editors and IDEs are a multi-select that defaults to Visual Studio Code only. Alternatives are Zed, Cursor, VSCodium,
 Sublime Text, WebStorm, IntelliJ IDEA and PyCharm; each selected one is installed as a Homebrew cask. In
@@ -159,6 +165,9 @@ Claude Code has managed config so far (see below), and it is applied only when C
 
 Notes tools (Obsidian, Notion, Logseq) are independent yes/no answers, so any combination works, including none.
 Obsidian additionally asks for a vault path and Logseq for a graph path; neither is asked unless that tool is selected.
+The Obsidian app is installed when it is not already in `/Applications`.
+
+Opera and Vivaldi are optional browser installs (yes/no, default no), separate from the primary browser choice.
 
 To re-run setup on a machine that already has the config, use `mise run init` (only new keys are prompted), then
 `mise run plan` and `mise run apply`. Read the plan first: `apply` overwrites any managed file that was edited in place,
