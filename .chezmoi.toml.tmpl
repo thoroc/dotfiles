@@ -32,8 +32,10 @@
 {{- $delta      := promptBoolOnce $d "tools.enable.delta"      "Enable delta as the git pager (Y/n)"         true -}}
 {{- $nix        := promptBoolOnce $d "tools.enable.nix"        "Enable nix as a package manager (y/n)"       false -}}
 {{- $one_drive  := false -}}
+{{- $macos_updates := true -}}
 {{- if $darwin -}}
 {{-   $one_drive = promptBoolOnce $d "tools.enable.one_drive" "Enable OneDrive autostart (y/n)" false -}}
+{{-   $macos_updates = promptBoolOnce $d "tools.enable.macos_updates" "Turn on automatic macOS updates (sudo writes to the system update settings) (Y/n)" true -}}
 {{- end -}}
 
 {{- /* AI coding assistants: any combination, including none */ -}}
@@ -417,6 +419,7 @@ bat = {{ $bat }}
 delta = {{ $delta }}
 nix = {{ $nix }}
 one_drive = {{ $one_drive }}
+macos_updates = {{ $macos_updates }}
 
 {{ range $k, $v := $lang }}
 [data.lang.{{ $k }}]

@@ -36,8 +36,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `~/.config/zsh/.zshrc`). Shell config therefore lives in `dot_config/zsh/`, not at the home root.
 - **`.chezmoiscripts/`** hold `run_onchange_darwin-*` scripts that re-run whenever their rendered content changes:
   `install-packages` (conditional `brew bundle` driven by the toggles) and `configure-apps` (Homebrew bootstrap, macOS
-  `defaults write`, sudo TouchID, dock, etc.). Both are wrapped in `{{ if eq .chezmoi.os "darwin" }}`. Template comment
-  or brace errors here break `chezmoi apply` entirely. `run_onchange_after_darwin-install-mise` installs mise into
+  `defaults write`, sudo TouchID, dock, etc.). Both are wrapped in `{{ if eq .chezmoi.os "darwin" }}`. The six `sudo`
+  writes to the system update settings sit behind `tools.enable.macos_updates` (default true, read with `dig`; the
+  default render is byte-identical to the ungated one, so no machine re-runs the script for it). Template comment or
+  brace errors here break `chezmoi apply` entirely. `run_onchange_after_darwin-install-mise` installs mise into
   `~/.local/bin` when it is missing and runs `mise install`, re-running when the mise config template changes (like the
   Linux script); it reads the classic PAT from the keychain when `MISE_GITHUB_TOKEN` is unset. After-scripts run in
   target-name order, so it runs before the brew-to-mise migration and the Claude MCP registration.
