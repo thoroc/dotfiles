@@ -176,7 +176,7 @@ those yourself.
 
 ## What gets applied
 
-- Shell config (zsh, aliases, oh-my-posh theme), git config, `lsd`, `fnox`, `mise` and vim config
+- Shell config (zsh, aliases and functions, oh-my-posh theme), git config, `lsd`, `fnox`, `mise` and vim config
 - Finicky URL routing (`~/.config/finicky`, when the Finicky app is chosen) and atuin history config (with the shell
   tool group)
 - A toggle-driven `brew bundle` on every change (the repo `Brewfile` is a reference list and is not applied)

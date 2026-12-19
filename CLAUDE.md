@@ -51,9 +51,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
-- **`dot_config/`** holds tool configs: `zsh` (aliases, profile, env, rc), `gitconfig` (main plus github/gitlab
-  includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool list (the
-  user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml` (tasks).
+- **`dot_config/`** holds tool configs: `zsh` (aliases, functions, profile, env, rc), `gitconfig` (main plus
+  github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
+  list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`
+  (tasks).
 - **`dot_claude/`** manages the portable parts of `~/.claude`, which must be a real directory (the standard location),
   not a symlink: chezmoi would replace a symlink with a directory. It covers (`CLAUDE.md.tmpl`, `hooks/`,
   `settings.json.tmpl`, `dot_mcp.json.tmpl`, `obsidian/*.py.tmpl`). Skills, agents, plugins and runtime data are

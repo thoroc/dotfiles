@@ -1,0 +1,61 @@
+
+# ---------------------------------------------------------------------------------------------------------------------
+# functions
+# ---------------------------------------------------------------------------------------------------------------------
+
+# Pick an AWS profile: the active Leapp sessions when Leapp is running, otherwise the profiles in ~/.aws/config
+select-aws-profile () {
+  local profiles profile
+  if ! command -v leapp &> /dev/null || ! leapp session list &> /dev/null; then
+    echo "Leapp is not installed or not running. Using the profiles in ~/.aws/config."
+    profiles=($(grep '\[profile' ~/.aws/config 2>/dev/null | sed 's/\[profile //; s/\]//'))
+    echo "${#profiles[@]} profiles found in ~/.aws/config:"
+  else
+    profiles=($(leapp session list --output=json | jq -r '[.[] | select(.status=="active")] | .[].profileId'))
+    if [[ ${#profiles[@]} -gt 1 ]]; then
+      leapp session list --output=json \
+        | jq -r '[.[] | select(.status=="active")] | (.[0] | keys_unsorted | @tsv), (.[] | map(.) | @tsv)' \
+        | column -ts $'\t'
+    fi
+  fi
+
+  if [[ ${#profiles[@]} -eq 0 ]]; then
+    unset AWS_PROFILE
+    echo "AWS_PROFILE unset as there are no profiles"
+  elif [[ ${#profiles[@]} -eq 1 ]]; then
+    export AWS_PROFILE="${profiles[1]}"
+    echo "AWS_PROFILE set to ${profiles[1]}"
+  else
+    select profile in "${profiles[@]}"; do
+      if [[ -n $profile ]]; then
+        export AWS_PROFILE=$profile
+        echo "AWS_PROFILE set to $profile"
+        break
+      fi
+      echo "Invalid selection"
+    done
+  fi
+}
+
+# List the branches of every git repository directly under the current folder
+list_git_branches() {
+  local dir
+  for dir in */; do
+    if [[ -d "$dir/.git" ]]; then
+      echo "Repository: $dir"
+      (cd "$dir" && git branch -a)
+      echo "-----------------------------"
+    fi
+  done
+}
+{{- if eq .chezmoi.os "darwin" }}
+
+# Resolve host names the way macOS does (macOS has no getent): getent hosts <name>...
+getent() {
+  [ "$1" = "hosts" ] && shift
+  local x
+  for x; do
+    echo "$x $(dscacheutil -q host -a name "$x" | awk '/^ip_address/{print $NF}')"
+  done
+}
+{{- end }}
