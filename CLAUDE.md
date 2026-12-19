@@ -142,9 +142,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `dot_gemini/`, `dot_codex/` or `dot_config/opencode/` and gate it the same way. Existing machines must run
   `mise run init` to answer the new prompts: until then the `dig` defaults treat every assistant as off.
 - **JS package managers** are the multi-select `tools.js_pm` (`bun`, `pnpm`, `yarn`, `deno`; default `bun`). NodeJS is
-  separate (detected under `lang`). It gates the mise entries, the `PNPM_HOME` PATH block in `dot_common.zsh.tmpl` and
-  the `yarn` alias. Templates read it with `dig "tools" "js_pm" (list "bun" "pnpm") .` so older configs keep the old bun
-  and pnpm behaviour until `mise run init` is re-run. Same stored-list rule as `tools.editors`.
+  separate (detected under `lang`). It gates the mise entries, the `PNPM_HOME` PATH block in `dot_common.zsh.tmpl`, the
+  `yarn` alias and the bun completions in `.zshrc` (generated into `~/.cache/zsh/completions` once per bun binary, never
+  committed). Templates read it with `dig "tools" "js_pm" (list "bun" "pnpm") .` so older configs keep the old bun and
+  pnpm behaviour until `mise run init` is re-run. Same stored-list rule as `tools.editors`.
 - **Optional tool groups and apps** are the multi-selects `tools.groups` (`shell`, `git`, `lint`, `lsp`, `ai`, `cloud`,
   `containers`, `security`, `dev`, `work`) and `tools.apps` (cask names), both empty by default with the stored-list
   rule of `tools.editors`. Each group's tools live once in `.chezmoidata/tool-groups.yaml` as `mise`, `brew` and `cask`
