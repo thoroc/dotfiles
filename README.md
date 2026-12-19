@@ -61,11 +61,17 @@ up to date. That file holds the answers and private values (work identity, git r
    mkdir -p ~/.config/chezmoi && pbpaste > ~/.config/chezmoi/init-defaults.toml
    ```
 
-5. Install mise. `.zshrc` activates it from `~/.local/bin/mise`, and the macOS scripts do not install it:
+5. Set up a secrets backend for fnox. This repo's fnox config (`dot_config/fnox/config.toml.tmpl`) reads secrets from
+   the macOS keychain; fnox also supports other providers (see the [fnox docs](https://github.com/jdx/fnox)), and the
+   template is where to change it. With the keychain, store a classic GitHub PAT (no scopes) now: the apply in step 7
+   installs the mise tools, most of them from GitHub, and uses it to avoid the anonymous rate limit. This prompts for
+   the value:
 
    ```sh
-   curl https://mise.run | sh
+   security add-generic-password -U -s fnox -a GITHUB_TOKEN -w
    ```
+
+   GitHub App tokens for `gh` are set up separately: see [GitHub tokens](#github-tokens).
 
 6. Install chezmoi into `~/.local/bin` and generate the config without applying anything, then read what would change:
 
@@ -78,31 +84,23 @@ up to date. That file holds the answers and private values (work identity, git r
    - `~/.claude/settings.json` is replaced whole (when Claude Code is enabled), so back up an existing one.
    - The Dock is reset: its settings, and the pinned apps become Finder, your terminal, your browser and Apps.
    - TouchID is enabled for `sudo`, and automatic macOS update checks, downloads and installs are turned on.
-   - Homebrew is installed if missing, then the chosen packages and apps.
+   - Homebrew is installed if missing, then the chosen packages and apps; mise is installed into `~/.local/bin` if
+     missing, then every tool in the mise config.
 
    ```sh
    ~/.local/bin/chezmoi apply
    ```
 
-8. Set up a secrets backend for fnox. This repo's fnox config (`dot_config/fnox/config.toml.tmpl`) reads secrets from
-   the macOS keychain; fnox also supports other providers (see the [fnox docs](https://github.com/jdx/fnox)), and the
-   template is where to change it. With the keychain, an optional classic GitHub PAT (no scopes) avoids rate limits for
-   Homebrew and mise; this prompts for the value:
+   If it stops at `mise install` (a GitHub rate limit, for example), run it again: that step re-runs until it succeeds.
+
+8. Open a new terminal and apply once more. The Obsidian environment (when Obsidian is enabled) needs `uv` from mise and
+   runs before mise is installed, so it is set up on this second apply:
 
    ```sh
-   security add-generic-password -U -s fnox -a GITHUB_TOKEN -w
+   cd ~/.dotfiles && mise trust && mise run apply
    ```
 
-   GitHub App tokens for `gh` are set up separately: see [GitHub tokens](#github-tokens).
-
-9. Open a new terminal, install the mise tools, and apply once more: the Claude Code MCP registration and the Obsidian
-   environment need tools from mise, and retry on this apply.
-
-   ```sh
-   cd ~/.dotfiles && mise trust && mise install && mise run apply
-   ```
-
-10. If you will commit to this repo, install the git hooks with `mise run prepare`.
+9. If you will commit to this repo, install the git hooks with `mise run prepare`.
 
 On a Mac that already has chezmoi or an older dotfiles setup, these steps are not enough on their own: first move
 `~/.config/chezmoi/` and any `~/.local/share/chezmoi` aside, and back up `~/.claude/settings.json`, then follow them
