@@ -311,6 +311,14 @@ work_remote_patterns = {{ . | toJson }}
 {{- with dig "git" "github_remote_patterns" nil $d }}
 github_remote_patterns = {{ . | toJson }}
 {{- end }}
+{{- with dig "finicky" nil $d }}
+
+# Finicky values for ~/.config/finicky/config.local.ts (init-defaults.toml only; see init-defaults.example.toml)
+[data.finicky]
+{{- range $k, $v := . }}
+{{ $k }} = {{ $v | toJson }}
+{{- end }}
+{{- end }}
 
 [data.tools]
 # one of "oh-my-posh", "powerlevel10k" or "none"

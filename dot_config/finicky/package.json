@@ -1,0 +1,14 @@
+{
+	"name": "finicky",
+	"private": true,
+	"scripts": {
+		"update": "bun run update-scripts.ts"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.9",
+		"@types/bun": "latest"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	}
+}

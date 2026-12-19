@@ -63,3 +63,12 @@ Library
 .claude/hooks/pre-tool-use/obsidian-context.sh
 .claude/hooks/post-tool-use/capture-insight.sh
 {{- end }}
+
+# finicky config only when the Finicky app is chosen (tools.apps); its node_modules are never managed
+{{ if not (has "finicky" (dig "tools" "apps" (list) .)) -}}
+.config/finicky
+{{ end -}}
+# atuin config only with the shell tool group, which installs atuin
+{{ if not (has "shell" (dig "tools" "groups" (list) .)) -}}
+.config/atuin
+{{ end -}}

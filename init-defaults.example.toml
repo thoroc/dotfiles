@@ -47,6 +47,19 @@ logseq = false
 # work_remote_patterns = ["git@gitlab.com:acme/**", "https://gitlab.com/acme/**"]
 # github_remote_patterns = ["git@github.com:john.doe/**", "https://github.com/john.doe/**"]
 
+# Finicky (when "finicky" is in tools.apps): values for ~/.config/finicky/config.local.ts, which the repo renders
+# [finicky]
+# atlassian_canonical = "your-canonical-subdomain"
+# atlassian_redirect_subdomains = ["old-subdomain-1"]
+# sharepoint_tenant = "your-sharepoint-tenant"
+# opsgenie_host = "your-org.app.opsgenie.com"
+# gitlab_org_path = "/your-gitlab-org/"
+# internal_aws_domain = "your-internal.aws-domain.com"
+# intranet_host = "intranet.your-domain.com"
+# refined_site_domain = "your-workspace.refined.site"
+# gitlab_pages_host = "your-group.gitlab.io"
+# chrome_work_profile = "your-chrome-profile-name"
+
 # Languages: detected when already installed. Only the Homebrew-to-mise offer needs an answer.
 # [lang.golang]
 # migrate = false
