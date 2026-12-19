@@ -32,8 +32,10 @@
 {{- $delta      := promptBoolOnce $d "tools.enable.delta"      "Enable delta as the git pager (Y/n)"         true -}}
 {{- $nix        := promptBoolOnce $d "tools.enable.nix"        "Enable nix as a package manager (y/n)"       false -}}
 {{- $one_drive  := false -}}
+{{- $macos_updates := true -}}
 {{- if $darwin -}}
 {{-   $one_drive = promptBoolOnce $d "tools.enable.one_drive" "Enable OneDrive autostart (y/n)" false -}}
+{{-   $macos_updates = promptBoolOnce $d "tools.enable.macos_updates" "Turn on automatic macOS updates (sudo writes to the system update settings) (Y/n)" true -}}
 {{- end -}}
 
 {{- /* AI coding assistants: any combination, including none */ -}}
@@ -117,22 +119,47 @@
 
 {{- /* Lists */ -}}
 
-{{- /* Languages. An installed language is enabled without asking and its source is detected from where it resolves
-       on PATH ("mise", "brew", "rustup", "sdkman", "other"; the /usr/bin stubs count as not installed). For a Homebrew one the user
-       may opt in to moving it to mise. "manager" is who owns installs: mise, brew, rustup, sdkman, other or none. Java can be set to sdkman in init-defaults.toml. */ -}}
+{{- /* Languages. An installed language is enabled without asking. Its source follows the order mise, then Homebrew, then
+       whatever else is on PATH: "mise" when the mise installs folder ($MISE_DATA_DIR, else $XDG_DATA_HOME/mise, else
+       ~/.local/share/mise) holds a version folder for it (dot files and dangling links do not count); "brew" on macOS when
+       <homebrew prefix>/opt has its formula (keg-only ones included); otherwise from where it resolves on PATH ("mise",
+       "brew", "rustup", "sdkman", "other"; the /usr/bin stubs count as not installed). For a Homebrew one the user may opt
+       in to moving it to mise. "manager" is who owns installs: mise, brew, rustup, sdkman, other or none. Java can be set
+       to sdkman in init-defaults.toml. */ -}}
+{{- $miseInstalls := joinPath .chezmoi.homeDir ".local/share/mise/installs" -}}
+{{- if env "MISE_DATA_DIR" -}}
+{{-   $miseInstalls = joinPath (env "MISE_DATA_DIR") "installs" -}}
+{{- else if env "XDG_DATA_HOME" -}}
+{{-   $miseInstalls = joinPath (env "XDG_DATA_HOME") "mise" "installs" -}}
+{{- end -}}
 {{- $langSpecs := list
-      (dict "key" "nodejs" "label" "NodeJS" "bin" "node"    "default" true)
-      (dict "key" "python" "label" "Python" "bin" "python3" "default" true)
-      (dict "key" "golang" "label" "Go"     "bin" "go"      "default" true)
-      (dict "key" "rust"   "label" "Rust"   "bin" "rustc"   "default" true)
-      (dict "key" "ruby"   "label" "Ruby"   "bin" "ruby"    "default" false)
-      (dict "key" "java"   "label" "Java"   "bin" "java"    "default" false) -}}
+      (dict "key" "nodejs" "label" "NodeJS" "bin" "node"    "default" true  "mise" "node"   "brew" (list "node" "node@*"))
+      (dict "key" "python" "label" "Python" "bin" "python3" "default" true  "mise" "python" "brew" (list "python@3*"))
+      (dict "key" "golang" "label" "Go"     "bin" "go"      "default" true  "mise" "go"     "brew" (list "go"))
+      (dict "key" "rust"   "label" "Rust"   "bin" "rustc"   "default" true  "mise" "rust"   "brew" (list "rust"))
+      (dict "key" "ruby"   "label" "Ruby"   "bin" "ruby"    "default" false "mise" "ruby"   "brew" (list "ruby" "ruby@*"))
+      (dict "key" "java"   "label" "Java"   "bin" "java"    "default" false "mise" "java"   "brew" (list "openjdk" "openjdk@*")) -}}
 {{- $lang := dict -}}
 {{- range $langSpecs -}}
 {{-   $spec := . -}}
-{{-   $path := lookPath $spec.bin -}}
 {{-   $source := "" -}}
-{{-   if $path -}}
+{{-   range glob (joinPath $miseInstalls $spec.mise "*") -}}
+{{-     if and (not $source) (not (hasPrefix "." (base .))) -}}
+{{-       $info := stat . -}}
+{{-       if and $info $info.isDir -}}
+{{-         $source = "mise" -}}
+{{-       end -}}
+{{-     end -}}
+{{-   end -}}
+{{-   if and (not $source) $darwin -}}
+{{-     range $spec.brew -}}
+{{-       if and (not $source) (glob (joinPath $homebrew_prefix "opt" .)) -}}
+{{-         $source = "brew" -}}
+{{-       end -}}
+{{-     end -}}
+{{-   end -}}
+{{-   $path := lookPath $spec.bin -}}
+{{-   if and (not $source) $path -}}
 {{-     if contains "/.local/share/mise/" $path -}}
 {{-       $source = "mise" -}}
 {{-     else if or (contains "/usr/local/opt/" $path) (contains "/usr/local/Cellar/" $path) (contains "/opt/homebrew/" $path) -}}
@@ -417,6 +444,7 @@ bat = {{ $bat }}
 delta = {{ $delta }}
 nix = {{ $nix }}
 one_drive = {{ $one_drive }}
+macos_updates = {{ $macos_updates }}
 
 {{ range $k, $v := $lang }}
 [data.lang.{{ $k }}]

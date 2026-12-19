@@ -1,4 +1,5 @@
 source ~/.config/zsh/.aliases.zsh
+source ~/.config/zsh/.functions.zsh
 
 {{- if eq .chezmoi.os "darwin" }}
 
@@ -30,6 +31,43 @@ fi
 # mise: https://mise.jdx.dev
 # ---------------------------------------------------------------------------------------------------------------------
 [ -x "{{ .chezmoi.homeDir }}/.local/bin/mise" ] && eval "$({{ .chezmoi.homeDir }}/.local/bin/mise activate zsh)"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Completions: every fpath entry goes before compinit, and compinit before anything that calls compdef (zoxide below).
+# The dump is rebuilt at most once a day; -u skips the prompt about insecure folders.
+# ---------------------------------------------------------------------------------------------------------------------
+{{- if eq .chezmoi.os "darwin" }}
+fpath=("{{ .homebrew_prefix }}/share/zsh-completions" $fpath)
+{{- end }}
+{{- if has "bun" (dig "tools" "js_pm" (list "bun" "pnpm") .) }}
+# bun: its completion script is generated into the cache once per bun binary (the resolved path carries the version);
+# written to a temp file first, so a failed run leaves the last good copy, and the dump is dropped to pick it up
+if (( $+commands[bun] )); then
+  _bun_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions"
+  _bun_stamp="${commands[bun]:A}"
+  if [[ ! -s "$_bun_cache/_bun" || "$(cat "$_bun_cache/_bun.stamp" 2>/dev/null)" != "$_bun_stamp" ]]; then
+    mkdir -p "$_bun_cache"
+    if bun completions > "$_bun_cache/_bun.tmp" 2>/dev/null && [[ -s "$_bun_cache/_bun.tmp" ]]; then
+      mv "$_bun_cache/_bun.tmp" "$_bun_cache/_bun"
+      print -r -- "$_bun_stamp" > "$_bun_cache/_bun.stamp"
+      rm -f "${ZDOTDIR:-$HOME}/.zcompdump"
+    else
+      rm -f "$_bun_cache/_bun.tmp"
+    fi
+  fi
+  [[ -s "$_bun_cache/_bun" ]] && fpath=("$_bun_cache" $fpath)
+  unset _bun_cache _bun_stamp
+fi
+{{- end }}
+_zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
+autoload -Uz compinit
+if [[ -f "$_zcompdump" && -z "$(find "$_zcompdump" -mtime +0 2>/dev/null)" ]]; then
+  compinit -C -u -d "$_zcompdump"
+else
+  compinit -u -d "$_zcompdump"
+fi
+unset _zcompdump
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -70,10 +108,6 @@ command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
 #/usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_ed25519_gitlab
 #/usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_rsa
 /usr/bin/ssh-add --apple-load-keychain -q
-
-if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-fi
 {{- end }}
 {{- if has "shell" (dig "tools" "groups" (list) .) }}
 

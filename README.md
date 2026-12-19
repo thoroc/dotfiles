@@ -176,13 +176,14 @@ those yourself.
 
 ## What gets applied
 
-- Shell config (zsh, aliases, oh-my-posh theme), git config, `lsd`, `fnox`, `mise` and vim config
+- Shell config (zsh, aliases and functions, oh-my-posh theme), git config, `lsd`, `fnox`, `mise` and vim config
 - Finicky URL routing (`~/.config/finicky`, when the Finicky app is chosen) and atuin history config (with the shell
   tool group)
 - A toggle-driven `brew bundle` on every change (the repo `Brewfile` is a reference list and is not applied)
 - One container runtime (Docker Desktop, OrbStack, Colima or none); PATH and aliases are only generated for the one you
   choose, and one that is already installed is used without asking
-- macOS defaults (dock, Finder, screenshots, software update, TouchID for sudo) via `run_onchange` scripts
+- macOS defaults (dock, Finder, screenshots, software update unless `tools.enable.macos_updates` is false, TouchID for
+  sudo) via `run_onchange` scripts
 - A OneDrive LaunchAgent plist
 - Tools listed in `dot_config/mise/config.toml`, managed by `mise` (upgrades wait 7 days after release)
 - Optional tool groups (`tools.groups`, listed in `.chezmoidata/tool-groups.yaml`) and GUI apps (`tools.apps`), none

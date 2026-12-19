@@ -30,6 +30,9 @@ logseq = false
 # obsidian_vault = "/absolute/path/to/vault"
 # logseq_graph = "/absolute/path/to/graph"
 
+# [tools.enable]
+# macos_updates = true # false skips the sudo writes to the system update settings (for example on an MDM-managed Mac)
+
 # [user.work]
 # name = "john.doe"
 # email = "john.doe@example.com"

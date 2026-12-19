@@ -1,0 +1,51 @@
+
+# ---------------------------------------------------------------------------------------------------------------------
+# functions
+# ---------------------------------------------------------------------------------------------------------------------
+
+# Pick an AWS profile from the profiles in ~/.aws/config
+select-aws-profile () {
+  local profiles profile
+  profiles=($(grep '\[profile' ~/.aws/config 2>/dev/null | sed 's/\[profile //; s/\]//'))
+  echo "${#profiles[@]} profiles found in ~/.aws/config"
+
+  if [[ ${#profiles[@]} -eq 0 ]]; then
+    unset AWS_PROFILE
+    echo "AWS_PROFILE unset as there are no profiles"
+  elif [[ ${#profiles[@]} -eq 1 ]]; then
+    export AWS_PROFILE="${profiles[1]}"
+    echo "AWS_PROFILE set to ${profiles[1]}"
+  else
+    select profile in "${profiles[@]}"; do
+      if [[ -n $profile ]]; then
+        export AWS_PROFILE=$profile
+        echo "AWS_PROFILE set to $profile"
+        break
+      fi
+      echo "Invalid selection"
+    done
+  fi
+}
+
+# List the branches of every git repository directly under the current folder
+list_git_branches() {
+  local dir
+  for dir in */; do
+    if [[ -d "$dir/.git" ]]; then
+      echo "Repository: $dir"
+      (cd "$dir" && git branch -a)
+      echo "-----------------------------"
+    fi
+  done
+}
+{{- if eq .chezmoi.os "darwin" }}
+
+# Resolve host names the way macOS does (macOS has no getent): getent hosts <name>...
+getent() {
+  [ "$1" = "hosts" ] && shift
+  local x
+  for x; do
+    echo "$x $(dscacheutil -q host -a name "$x" | awk '/^ip_address/{print $NF}')"
+  done
+}
+{{- end }}

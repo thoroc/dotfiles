@@ -36,8 +36,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `~/.config/zsh/.zshrc`). Shell config therefore lives in `dot_config/zsh/`, not at the home root.
 - **`.chezmoiscripts/`** hold `run_onchange_darwin-*` scripts that re-run whenever their rendered content changes:
   `install-packages` (conditional `brew bundle` driven by the toggles) and `configure-apps` (Homebrew bootstrap, macOS
-  `defaults write`, sudo TouchID, dock, etc.). Both are wrapped in `{{ if eq .chezmoi.os "darwin" }}`. Template comment
-  or brace errors here break `chezmoi apply` entirely. `run_onchange_after_darwin-install-mise` installs mise into
+  `defaults write`, sudo TouchID, dock, etc.). Both are wrapped in `{{ if eq .chezmoi.os "darwin" }}`. The six `sudo`
+  writes to the system update settings sit behind `tools.enable.macos_updates` (default true, read with `dig`; the
+  default render is byte-identical to the ungated one, so no machine re-runs the script for it). Template comment or
+  brace errors here break `chezmoi apply` entirely. `run_onchange_after_darwin-install-mise` installs mise into
   `~/.local/bin` when it is missing and runs `mise install`, re-running when the mise config template changes (like the
   Linux script); it reads the classic PAT from the keychain when `MISE_GITHUB_TOKEN` is unset. After-scripts run in
   target-name order, so it runs before the brew-to-mise migration and the Claude MCP registration.
@@ -51,9 +53,11 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
-- **`dot_config/`** holds tool configs: `zsh` (aliases, profile, env, rc), `gitconfig` (main plus github/gitlab
-  includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool list (the
-  user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml` (tasks).
+- **`dot_config/`** holds tool configs: `zsh` (aliases, functions, profile, env, rc), `gitconfig` (main plus
+  github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
+  list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`
+  (tasks). `.zshrc` initialises completions (`compinit`, dump rebuilt at most daily) right after `mise activate` and
+  before `zoxide`; a new completion folder goes on `fpath` in that section, above `compinit`.
 - **`dot_claude/`** manages the portable parts of `~/.claude`, which must be a real directory (the standard location),
   not a symlink: chezmoi would replace a symlink with a directory. It covers (`CLAUDE.md.tmpl`, `hooks/`,
   `settings.json.tmpl`, `dot_mcp.json.tmpl`, `obsidian/*.py.tmpl`). Skills, agents, plugins and runtime data are
@@ -80,16 +84,21 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   (`promptChoice`/`promptMultichoice`, not `...Once`, because the answer is derived). Reuse that pattern for other app
   prompts. Each `prompt*Once` path must match the key the data table writes (the Python prompt used `lang.python.enable`
   while the data key is `enabled`, so it re-prompted on every init).
-- **Languages** are detected, not asked about, when already installed. `.chezmoi.toml.tmpl` resolves each binary with
-  `lookPath`, classifies the path (`mise`, `brew`, `rustup`, `sdkman`, `other`; `/usr/bin` stubs are ignored) and writes
-  `lang.<name>.{enabled,source,migrate,manager}`. `manager` (`mise`, `brew`, `rustup`, `sdkman`, `other`, `none`) is
-  what consumers read: `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew
-  Java block only when it is `brew`. Java can be set to `sdkman` with `lang.java.manager = "sdkman"` in
-  `init-defaults.toml` (also detected from a Java under `~/.sdkman`): the install script then runs the SDKMAN! installer
-  (macOS, `rcupdate=false`) when `~/.sdkman` is missing and `.zshrc` loads `sdkman-init.sh` near its end. `migrate` is
-  an opt-in prompt for Homebrew-sourced languages; it drives `run_onchange_after_darwin-migrate-brew-to-mise`, which
-  runs `mise install` then a non-forcing `brew uninstall` (formulae with dependents stay, e.g. `python@3.x` and
-  `openjdk` on most machines). Keep helper prompts (poetry, pyenv, jenv) on the same detect-first rule.
+- **Languages** are detected, not asked about, when already installed. `.chezmoi.toml.tmpl` decides each source in the
+  owner's order: mise first, then Homebrew, then the official installer. It is `mise` when the mise installs folder
+  (`$MISE_DATA_DIR`, else `$XDG_DATA_HOME/mise`, else `~/.local/share/mise`) has a version folder for the language (dot
+  files and dangling `latest` links do not count), `brew` on macOS when `<prefix>/opt/<formula>` exists (keg-only
+  `openjdk` and `python@3.x` included), and otherwise comes from the binary `lookPath` finds (`mise`, `brew`, `rustup`,
+  `sdkman`, `other`; `/usr/bin` stubs are ignored). It writes `lang.<name>.{enabled,source,migrate,manager}`; `source`
+  and `manager` are recomputed at every `init`, so a language with any mise install stays on mise even when Homebrew
+  also has it. `manager` (`mise`, `brew`, `rustup`, `sdkman`, `other`, `none`) is what consumers read:
+  `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew Java block only when
+  it is `brew`. Java can be set to `sdkman` with `lang.java.manager = "sdkman"` in `init-defaults.toml` (also detected
+  from a Java under `~/.sdkman`): the install script then runs the SDKMAN! installer (macOS, `rcupdate=false`) when
+  `~/.sdkman` is missing and `.zshrc` loads `sdkman-init.sh` near its end. `migrate` is an opt-in prompt for
+  Homebrew-sourced languages; it drives `run_onchange_after_darwin-migrate-brew-to-mise`, which runs `mise install` then
+  a non-forcing `brew uninstall` (formulae with dependents stay, e.g. `python@3.x` and `openjdk` on most machines). Keep
+  helper prompts (poetry, pyenv, jenv) on the same detect-first rule.
 - **Brew tools moved to mise** are the multi-select `tools.migrate_to_mise` (plain names; mise and Homebrew use the same
   one). Candidates are an allowlist (`$movable` in `.chezmoi.toml.tmpl`) intersected with `brew list --formula`, so
   nothing is offered that is not installed. Only add a tool after proving it installs on both architectures from a
@@ -140,9 +149,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `dot_gemini/`, `dot_codex/` or `dot_config/opencode/` and gate it the same way. Existing machines must run
   `mise run init` to answer the new prompts: until then the `dig` defaults treat every assistant as off.
 - **JS package managers** are the multi-select `tools.js_pm` (`bun`, `pnpm`, `yarn`, `deno`; default `bun`). NodeJS is
-  separate (detected under `lang`). It gates the mise entries, the `PNPM_HOME` PATH block in `dot_common.zsh.tmpl` and
-  the `yarn` alias. Templates read it with `dig "tools" "js_pm" (list "bun" "pnpm") .` so older configs keep the old bun
-  and pnpm behaviour until `mise run init` is re-run. Same stored-list rule as `tools.editors`.
+  separate (detected under `lang`). It gates the mise entries, the `PNPM_HOME` PATH block in `dot_common.zsh.tmpl`, the
+  `yarn` alias and the bun completions in `.zshrc` (generated into `~/.cache/zsh/completions` once per bun binary, never
+  committed). Templates read it with `dig "tools" "js_pm" (list "bun" "pnpm") .` so older configs keep the old bun and
+  pnpm behaviour until `mise run init` is re-run. Same stored-list rule as `tools.editors`.
 - **Optional tool groups and apps** are the multi-selects `tools.groups` (`shell`, `git`, `lint`, `lsp`, `ai`, `cloud`,
   `containers`, `security`, `dev`, `work`) and `tools.apps` (cask names), both empty by default with the stored-list
   rule of `tools.editors`. Each group's tools live once in `.chezmoidata/tool-groups.yaml` as `mise`, `brew` and `cask`
