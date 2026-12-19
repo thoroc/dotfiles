@@ -3,7 +3,7 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
-- [Prerequisite](#prerequisite)
+- [New Mac](#new-mac)
 - [Setup](#setup)
 - [What gets applied](#what-gets-applied)
 - [Claude Code config](#claude-code-config)
@@ -16,8 +16,9 @@
 
 This repository uses [chezmoi](https://www.chezmoi.io/)
 
-**target**: MacOS with webdev emphasis. Linux/Windows are not supported: the install and configure scripts only run on
-darwin.
+**target**: macOS (Intel and Apple Silicon) with a webdev emphasis, and Debian/Ubuntu Linux, where mise installs the
+CLIs, apt the system basics, and the macOS-only parts (apps, Dock, system defaults) are skipped. Windows is not
+supported.
 
 Other repositories using Chezmoi:
 
@@ -28,37 +29,102 @@ Other repositories using Chezmoi:
 - <https://github.com/songkg7/dotfiles>
 - <https://macos-defaults.com/>
 
-## Prerequisite
+## New Mac
 
-install the following if not already present on the machine
+Before you start, check on the old Mac that the 1Password secure note holding `~/.config/chezmoi/init-defaults.toml` is
+up to date. That file holds the answers and private values (work identity, git remote patterns, `[finicky]`,
+`[github_app.*]`) that never go in this repo.
 
-- xcode: `xcode-select --install`
-- git
+1. Install the Xcode command line tools, which also provide git:
 
-Homebrew is installed automatically by the configure script if missing.
+   ```sh
+   xcode-select --install
+   ```
+
+2. Put your SSH keys in `~/.ssh` before applying, because commits are signed with them from the first one. Copy the key
+   pairs from the old Mac (`chmod 600` on each private key), or create a new pair with `ssh-keygen -t ed25519` and add
+   the public key to GitHub as both an authentication key and a signing key. The personal and GitHub identities sign
+   with `~/.ssh/id_ed25519.pub` (`user.github.signing_key` changes the GitHub one), the work identity with
+   `~/.ssh/id_ed25519_gitlab.pub`.
+
+3. Clone the repo. HTTPS works before your key is on GitHub; switch the remote to SSH afterwards if you will push:
+
+   ```sh
+   git clone https://github.com/thoroc/dotfiles ~/.dotfiles
+   git -C ~/.dotfiles remote set-url origin git@github.com:thoroc/dotfiles.git
+   ```
+
+4. Copy the content of the 1Password note, then write it to the defaults file. Every key in it is used instead of a
+   prompt; anything missing is asked for in step 6.
+
+   ```sh
+   mkdir -p ~/.config/chezmoi && pbpaste > ~/.config/chezmoi/init-defaults.toml
+   ```
+
+5. Set up a secrets backend for fnox. This repo's fnox config (`dot_config/fnox/config.toml.tmpl`) reads secrets from
+   the macOS keychain; fnox also supports other providers (see the [fnox docs](https://github.com/jdx/fnox)), and the
+   template is where to change it. With the keychain, store a classic GitHub PAT (no scopes) now: the apply in step 7
+   installs the mise tools, most of them from GitHub, and uses it to avoid the anonymous rate limit. This prompts for
+   the value:
+
+   ```sh
+   security add-generic-password -U -s fnox -a GITHUB_TOKEN -w
+   ```
+
+   GitHub App tokens for `gh` are set up separately: see [GitHub tokens](#github-tokens).
+
+6. Install chezmoi into `~/.local/bin` and generate the config without applying anything, then read what would change:
+
+   ```sh
+   sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --source ~/.dotfiles
+   ~/.local/bin/chezmoi diff
+   ```
+
+7. Apply. It asks for your password for the `sudo` steps. Know what it changes first:
+   - `~/.claude/settings.json` is replaced whole (when Claude Code is enabled), so back up an existing one.
+   - The Dock is reset: its settings, and the pinned apps become Finder, your terminal, your browser and Apps.
+   - TouchID is enabled for `sudo`, and automatic macOS update checks, downloads and installs are turned on.
+   - Homebrew is installed if missing, then the chosen packages and apps; mise is installed into `~/.local/bin` if
+     missing, then every tool in the mise config.
+
+   ```sh
+   ~/.local/bin/chezmoi apply
+   ```
+
+   If it stops at `mise install` (a GitHub rate limit, for example), run it again: that step re-runs until it succeeds.
+
+8. Open a new terminal and apply once more. The Obsidian environment (when Obsidian is enabled) needs `uv` from mise and
+   runs before mise is installed, so it is set up on this second apply:
+
+   ```sh
+   cd ~/.dotfiles && mise trust && mise run apply
+   ```
+
+9. If you will commit to this repo, install the git hooks with `mise run prepare`.
+
+On a Mac that already has chezmoi or an older dotfiles setup, these steps are not enough on their own: first move
+`~/.config/chezmoi/` and any `~/.local/share/chezmoi` aside, and back up `~/.claude/settings.json`, then follow them
+from step 3.
+
+How zsh loads the shell files this repo manages is explained in [docs/ZSH_ON_MAC.md](docs/ZSH_ON_MAC.md).
 
 ## Setup
 
-Run:
-
-```sh
-git clone https://github.com/thoroc/dotfiles ~/.dotfiles
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --source ~/.dotfiles
-```
-
-`init` prompts for identity (email, username, GitHub details), project directories, shell, which notes tools you use,
-and which optional tools, languages and browsers to install. Answers are stored in `~/.config/chezmoi/chezmoi.toml`, and
-each question is only asked once. The config pins chezmoi's source directory to `~/.dotfiles`, so always clone there and
-pass `--source ~/.dotfiles`: chezmoi's default location (`~/.local/share/chezmoi`) is not used.
+The [New Mac](#new-mac) steps run `chezmoi init` with the source pinned to `~/.dotfiles`. `init` prompts for identity
+(email, username, GitHub details), project directories, shell, which notes tools you use, and which optional tools,
+languages and browsers to install. Answers are stored in `~/.config/chezmoi/chezmoi.toml`, and each question is only
+asked once. The config pins chezmoi's source directory to `~/.dotfiles`, so always clone there and pass
+`--source ~/.dotfiles`: chezmoi's default location (`~/.local/share/chezmoi`) is not used.
 
 To skip the prompts, copy `init-defaults.example.toml` to `~/.config/chezmoi/init-defaults.toml` and edit it (it stays
 outside the repo, so private values such as vault paths are not committed). `chezmoi init` (and `mise run init`) reads
 that file from the config template; keys in it are used instead of prompting and win over previously stored answers. Set
 `CHEZMOI_INIT_DEFAULTS` to read a different file.
 
-The shell prompt (`oh-my-posh` by default, or `none`) and the `ls` replacement (`eza` by default, `lsd` or `none`) are
-single choices too. Only the selected tool is installed through `mise`, and only its config (the oh-my-posh theme, the
-lsd config) is applied.
+The shell prompt (`oh-my-posh` by default, `powerlevel10k` or `none`) and the `ls` replacement (`eza` by default, `lsd`
+or `none`) are single choices too. Only the selected tool is installed (through `mise`, or Homebrew for powerlevel10k),
+and only its config (the oh-my-posh theme, the lsd config) is applied. For powerlevel10k, run `p10k configure` once to
+create `~/.p10k.zsh`.
 
 Languages (Node, Python, Go, Rust, Java) that are already on the machine are enabled without asking. `init` records
 where each one comes from (`mise`, `brew`, `rustup` or `other`; the `/usr/bin` stubs do not count) and only mise-managed
@@ -66,6 +132,10 @@ or missing languages get a mise entry, so nothing is installed twice. For a Home
 mise: if you accept, `mise install` runs first and the Homebrew formula is then removed unless other formulae depend on
 it (that is reported, never forced). mise has no built-in migration; `mise sync node`/`ruby` can link Homebrew versions
 of those two, but everything else is a fresh `mise install` followed by `brew uninstall`.
+
+Java can also be managed by SDKMAN!: `init` detects a `java` that comes from `~/.sdkman`, or you set
+`lang.java.manager = "sdkman"` in `init-defaults.toml`. The installer only runs when `~/.sdkman` is missing, and Java
+then gets no mise entry.
 
 A few Homebrew tools that mise can provide as prebuilt binaries (currently `d2` and `mas`) can be moved the same way:
 `init` lists the ones you have installed with Homebrew and you pick which to move (none by default). `ffmpeg`, `make`
@@ -77,9 +147,9 @@ installed it is used without asking; if more than one is installed you are asked
 multi-select that defaults to none; any that are already installed are enabled without asking and are never installed a
 second time.
 
-The terminal emulator is a single choice (`iterm2` by default, or `warp`, `alacritty`, `kitty`, `hyper`, `wezterm`,
-`terminal`). The chosen one is installed as a Homebrew cask; `terminal` means the built-in Terminal.app and installs
-nothing.
+The terminal emulator is a single choice (`iterm2` by default, or `ghostty`, `warp`, `alacritty`, `kitty`, `hyper`,
+`wezterm`, `terminal`). The chosen one is installed as a Homebrew cask; `terminal` means the built-in Terminal.app and
+installs nothing.
 
 Editors and IDEs are a multi-select that defaults to Visual Studio Code only. Alternatives are Zed, Cursor, VSCodium,
 Sublime Text, WebStorm, IntelliJ IDEA and PyCharm; each selected one is installed as a Homebrew cask. In
@@ -93,6 +163,9 @@ Claude Code has managed config so far (see below), and it is applied only when C
 
 Notes tools (Obsidian, Notion, Logseq) are independent yes/no answers, so any combination works, including none.
 Obsidian additionally asks for a vault path and Logseq for a graph path; neither is asked unless that tool is selected.
+The Obsidian app is installed when it is not already in `/Applications`.
+
+Opera and Vivaldi are optional browser installs (yes/no, default no), separate from the primary browser choice.
 
 To re-run setup on a machine that already has the config, use `mise run init` (only new keys are prompted), then
 `mise run plan` and `mise run apply`. Read the plan first: `apply` overwrites any managed file that was edited in place,

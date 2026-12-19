@@ -8,6 +8,8 @@ mise.toml
 Brewfile
 Applist.txt
 init-defaults.example.toml
+docs/
+mise.lock
 renovate.json
 
 # macOS-only files: the OneDrive LaunchAgent (Library/)

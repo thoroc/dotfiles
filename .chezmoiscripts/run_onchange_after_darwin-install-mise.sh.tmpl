@@ -1,0 +1,27 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# mise itself, then every CLI in the mise config (dot_config/mise/config.toml.tmpl). .zshrc activates ~/.local/bin/mise,
+# which is where the official installer puts it; a mise already on PATH (for example from Homebrew) is used as it is.
+# "after": chezmoi must have written ~/.config/mise/config.toml before `mise install` runs. After-scripts run in name
+# order, so this one runs before darwin-migrate-brew-to-mise and register-claude-mcp, which both need mise tools.
+# Re-runs when this script or the mise config changes.
+# mise config: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v mise >/dev/null 2>&1; then
+  curl -fsSL https://mise.run | sh
+fi
+
+# Most tools come from GitHub releases: use the classic PAT fnox reads (keychain service fnox, account GITHUB_TOKEN) to
+# avoid the anonymous rate limit, unless the environment already has one. A missing item just means anonymous requests.
+if [ -z "${MISE_GITHUB_TOKEN:-}" ]; then
+  token="$(security find-generic-password -s fnox -a GITHUB_TOKEN -w 2>/dev/null || true)"
+  if [ -n "$token" ]; then
+    export MISE_GITHUB_TOKEN="$token"
+  fi
+  unset token
+fi
+
+mise install --yes
+{{ end -}}
