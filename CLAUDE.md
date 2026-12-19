@@ -77,13 +77,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   prompts. Each `prompt*Once` path must match the key the data table writes (the Python prompt used `lang.python.enable`
   while the data key is `enabled`, so it re-prompted on every init).
 - **Languages** are detected, not asked about, when already installed. `.chezmoi.toml.tmpl` resolves each binary with
-  `lookPath`, classifies the path (`mise`, `brew`, `rustup`, `other`; `/usr/bin` stubs are ignored) and writes
-  `lang.<name>.{enabled,source,migrate,manager}`. `manager` (`mise`, `brew`, `rustup`, `other`, `none`) is what
-  consumers read: `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew Java
-  block only when it is `brew`. `migrate` is an opt-in prompt for Homebrew-sourced languages; it drives
-  `run_onchange_after_darwin-migrate-brew-to-mise`, which runs `mise install` then a non-forcing `brew uninstall`
-  (formulae with dependents stay, e.g. `python@3.x` and `openjdk` on most machines). Keep helper prompts (poetry, pyenv,
-  jenv) on the same detect-first rule.
+  `lookPath`, classifies the path (`mise`, `brew`, `rustup`, `sdkman`, `other`; `/usr/bin` stubs are ignored) and writes
+  `lang.<name>.{enabled,source,migrate,manager}`. `manager` (`mise`, `brew`, `rustup`, `sdkman`, `other`, `none`) is
+  what consumers read: `dot_config/mise/config.toml.tmpl` only lists a language when its manager is `mise`, and the brew
+  Java block only when it is `brew`. Java can be set to `sdkman` with `lang.java.manager = "sdkman"` in
+  `init-defaults.toml` (also detected from a Java under `~/.sdkman`): the install script then runs the SDKMAN! installer
+  (macOS, `rcupdate=false`) when `~/.sdkman` is missing and `.zshrc` loads `sdkman-init.sh` near its end. `migrate` is
+  an opt-in prompt for Homebrew-sourced languages; it drives `run_onchange_after_darwin-migrate-brew-to-mise`, which
+  runs `mise install` then a non-forcing `brew uninstall` (formulae with dependents stay, e.g. `python@3.x` and
+  `openjdk` on most machines). Keep helper prompts (poetry, pyenv, jenv) on the same detect-first rule.
 - **Brew tools moved to mise** are the multi-select `tools.migrate_to_mise` (plain names; mise and Homebrew use the same
   one). Candidates are an allowlist (`$movable` in `.chezmoi.toml.tmpl`) intersected with `brew list --formula`, so
   nothing is offered that is not installed. Only add a tool after proving it installs on both architectures from a
@@ -100,18 +102,22 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   already in `/Applications` are enabled without asking and the install script skips them
   (`[ -d app ] || brew install --cask`). Verify a cask's arch requirement
   (`brew info --json=v2 --cask X | jq '.casks[0].depends_on'`) before offering it on Intel.
-- **Prompt and ls replacement** are single choices (`tools.prompt`: `oh-my-posh` | `none`, default `oh-my-posh`;
-  `tools.ls`: `eza` | `lsd` | `none`, default `eza`). They gate the mise entries (`dot_config/mise/config.toml.tmpl`),
-  the zprofile init block, the aliases, and the `.config/oh-my-posh` and `.config/lsd` applies (`.chezmoiignore`).
-  Templates read them with `dig` and defaults equal to the previous behaviour, so older configs keep working. The old
-  `tools.enable.lsd`/`eza`/`dasel` toggles (dasel was never consumed) and the unused `tools.list`, `tools.shell` and
-  `tools.editor` keys are gone; stale values in an existing `chezmoi.toml` are harmless.
+- **Prompt and ls replacement** are single choices (`tools.prompt`: `oh-my-posh` | `powerlevel10k` | `none`, default
+  `oh-my-posh`; `tools.ls`: `eza` | `lsd` | `none`, default `eza`). They gate the mise entries
+  (`dot_config/mise/config.toml.tmpl`), the zprofile init block, the aliases, and the `.config/oh-my-posh` and
+  `.config/lsd` applies (`.chezmoiignore`). `powerlevel10k` is installed with Homebrew on macOS and sourced in `.zshrc`,
+  with `~/.p10k.zsh` (from `p10k configure`) when it exists; that file is not managed. Templates read them with `dig`
+  and defaults equal to the previous behaviour, so older configs keep working. The old `tools.enable.lsd`/`eza`/`dasel`
+  toggles (dasel was never consumed) and the unused `tools.list`, `tools.shell` and `tools.editor` keys are gone; stale
+  values in an existing `chezmoi.toml` are harmless.
 - **Terminal emulator** is one `promptChoiceOnce` (`tools.terminal`, default `iterm2`) whose value is also the Homebrew
   cask name, installed by `run_onchange_darwin-install-packages`; `terminal` (Terminal.app) installs nothing. Adding a
-  terminal means adding it to the choice list in `.chezmoi.toml.tmpl` after confirming the cask name. The iTerm2 `it2`
-  agent hooks in `dot_claude/settings.json.tmpl` are only emitted when it is `iterm2` (or unset, for older configs);
-  events that contain only that hook are omitted entirely. The primary browser is a second choice, `tools.browser`
-  (`safari` | `brave` | `firefox` | `chrome` | `edge`, default `safari`), independent of the install toggles.
+  terminal means adding it to the choice list in `.chezmoi.toml.tmpl` after confirming the cask name, and its app path
+  to `$terminals` in the Dock script (a missing entry pins `<no value>`). The iTerm2 `it2` agent hooks in
+  `dot_claude/settings.json.tmpl` are only emitted when it is `iterm2` (or unset, for older configs); events that
+  contain only that hook are omitted entirely. The primary browser is a second choice, `tools.browser` (`safari` |
+  `brave` | `firefox` | `chrome` | `edge`, default `safari`), independent of the install toggles. Install toggles exist
+  for Brave, Firefox, Chrome, Edge, Opera and Vivaldi (`tools.install.browser.*`, the last two default false).
   `run_onchange_after_darwin-configure-dock` (after the install script) pins the terminal, that browser and Apps.app in
   the Dock (Finder is always present; Apple's default apps are not pinned).
 - **Editors/IDEs** are a multi-select stored as the list `tools.editors` (cask names, default `visual-studio-code`
@@ -150,7 +156,8 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   no other manager provides rustc.
 - **Notes tools** are three independent toggles in `.chezmoi.toml.tmpl` (`tools.notes.obsidian|notion|logseq`).
   `obsidian_vault` and `logseq_graph` paths are only prompted when the matching toggle is on. Only Obsidian is consumed
-  by templates so far; Notion and Logseq are recorded but unused. To test prompts non-interactively:
+  by templates so far (including a guarded `brew install --cask obsidian` when the app is missing); Notion and Logseq
+  are recorded but unused. To test prompts non-interactively:
   `chezmoi execute-template --init --promptBool "<prompt text>=true" < .chezmoi.toml.tmpl` (flags match the prompt text,
   not the key).
 - **Linux** is supported with mise for CLIs and apt for system basics (no Homebrew).

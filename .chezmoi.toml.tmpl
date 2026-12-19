@@ -64,14 +64,14 @@
 {{- end -}}
 
 {{- /* Shell prompt and ls replacement: one choice each ("none" keeps the shell default and installs nothing) */ -}}
-{{- $prompt := promptChoiceOnce $d "tools.prompt" "Shell prompt" (list "oh-my-posh" "none") "oh-my-posh" -}}
+{{- $prompt := promptChoiceOnce $d "tools.prompt" "Shell prompt" (list "oh-my-posh" "powerlevel10k" "none") "oh-my-posh" -}}
 {{- $ls     := promptChoiceOnce $d "tools.ls"     "ls replacement" (list "eza" "lsd" "none") "eza" -}}
 
 {{- /* Terminal emulator: pick one ("terminal" is the built-in Terminal.app, nothing is installed for it) */ -}}
 {{- /* Terminal, browser, editors and the container/LLM apps are macOS desktop apps installed with Homebrew casks: on Linux they are not asked about and stay "none"/empty. */ -}}
 {{- $terminal := "none" -}}
 {{- if $darwin -}}
-{{-   $terminal = promptChoiceOnce $d "tools.terminal" "Terminal emulator" (list "iterm2" "warp" "alacritty" "kitty" "hyper" "wezterm" "terminal") "iterm2" -}}
+{{-   $terminal = promptChoiceOnce $d "tools.terminal" "Terminal emulator" (list "iterm2" "warp" "ghostty" "alacritty" "kitty" "hyper" "wezterm" "terminal") "iterm2" -}}
 {{- end -}}
 {{- /* Primary web browser, pinned in the Dock next to the terminal. Independent of the install toggles below: it may be one that is already installed. */ -}}
 {{- $browser := "none" -}}
@@ -118,8 +118,8 @@
 {{- /* Lists */ -}}
 
 {{- /* Languages. An installed language is enabled without asking and its source is detected from where it resolves
-       on PATH ("mise", "brew", "rustup", "other"; the /usr/bin stubs count as not installed). For a Homebrew one the user
-       may opt in to moving it to mise. "manager" is who owns installs: mise, brew, rustup, other or none. */ -}}
+       on PATH ("mise", "brew", "rustup", "sdkman", "other"; the /usr/bin stubs count as not installed). For a Homebrew one the user
+       may opt in to moving it to mise. "manager" is who owns installs: mise, brew, rustup, sdkman, other or none. Java can be set to sdkman in init-defaults.toml. */ -}}
 {{- $langSpecs := list
       (dict "key" "nodejs" "label" "NodeJS" "bin" "node"    "default" true)
       (dict "key" "python" "label" "Python" "bin" "python3" "default" true)
@@ -139,6 +139,8 @@
 {{-       $source = "brew" -}}
 {{-     else if contains "/.cargo/" $path -}}
 {{-       $source = "rustup" -}}
+{{-     else if contains "/.sdkman/" $path -}}
+{{-       $source = "sdkman" -}}
 {{-     else if not (hasPrefix "/usr/bin/" $path) -}}
 {{-       $source = "other" -}}
 {{-     end -}}
@@ -164,6 +166,9 @@
 {{-       $manager = "mise" -}}
 {{-     else -}}
 {{-       $manager = $source -}}
+{{-     end -}}
+{{-     if and (eq $spec.key "java") (eq (dig "lang" "java" "manager" "" $d) "sdkman") -}}
+{{-       $manager = "sdkman" -}}
 {{-     end -}}
 {{-   end -}}
 {{-   $_ := set $lang $spec.key (dict "enabled" $enabled "source" $source "migrate" $migrate "manager" $manager) -}}
@@ -238,11 +243,15 @@
 {{- $instal_firefox := false -}}
 {{- $instal_chrome := false -}}
 {{- $instal_edge := false -}}
+{{- $instal_opera := false -}}
+{{- $instal_vivaldi := false -}}
 {{- if $darwin -}}
 {{-   $instal_brave   = promptBoolOnce $d "tools.install.browser.brave"   "Install Brave browser (Y/n)"   false -}}
 {{-   $instal_firefox = promptBoolOnce $d "tools.install.browser.firefox" "Install Firefox browser (Y/n)" true -}}
 {{-   $instal_chrome  = promptBoolOnce $d "tools.install.browser.chrome"  "Install Chrome browser (Y/n)"  true -}}
 {{-   $instal_edge    = promptBoolOnce $d "tools.install.browser.edge"    "Install Edge browser (Y/n)"    false -}}
+{{-   $instal_opera   = promptBoolOnce $d "tools.install.browser.opera"   "Install Opera browser (y/N)"   false -}}
+{{-   $instal_vivaldi = promptBoolOnce $d "tools.install.browser.vivaldi" "Install Vivaldi browser (y/N)" false -}}
 {{- end -}}
 
 {{- /* Container runtime: exactly one of Docker Desktop, OrbStack or Colima (or none). A stored or defaults-file answer wins. Otherwise an installed runtime is used without asking; if several are installed, ask which one; if none is, ask with Docker Desktop as the default. */ -}}
@@ -304,9 +313,9 @@ github_remote_patterns = {{ . | toJson }}
 {{- end }}
 
 [data.tools]
-# one of "oh-my-posh" or "none"
+# one of "oh-my-posh", "powerlevel10k" or "none"
 prompt = {{ $prompt | quote }}
-# one of "iterm2", "warp", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in Terminal.app); "none" on Linux
+# one of "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in Terminal.app); "none" on Linux
 terminal = {{ $terminal | quote }}
 # primary browser pinned in the Dock: one of "safari", "brave", "firefox", "chrome" or "edge"
 browser = {{ $browser | quote }}
@@ -387,6 +396,8 @@ brave = {{ $instal_brave }}
 firefox = {{ $instal_firefox }}
 chrome = {{ $instal_chrome }}
 edge = {{ $instal_edge }}
+opera = {{ $instal_opera }}
+vivaldi = {{ $instal_vivaldi }}
 
 [data.tools.install.container]
 docker = {{ eq $container "docker" }}

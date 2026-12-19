@@ -6,8 +6,8 @@
 # CHEZMOI_INIT_DEFAULTS to read a different file.
 
 [tools]
-# "iterm2", "warp", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in, installs nothing)
-prompt = "oh-my-posh" # "oh-my-posh" or "none"
+# "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in, installs nothing)
+prompt = "oh-my-posh" # "oh-my-posh", "powerlevel10k" or "none"
 ls = "eza"           # "eza", "lsd" or "none"
 terminal = "iterm2"
 # Editors/IDEs by Homebrew cask name: "visual-studio-code", "zed", "cursor", "vscodium", "sublime-text", "webstorm",
@@ -52,6 +52,10 @@ logseq = false
 # migrate = false
 # [lang.python]
 # migrate = false
+# Java through SDKMAN! instead of mise or Homebrew
+# [lang.java]
+# enabled = true
+# manager = "sdkman"
 
 # Homebrew tools to move to mise ("colima", "d2", "mas"); only ones installed with Homebrew are offered
 # [tools]
