@@ -75,6 +75,23 @@ if type brew &>/dev/null; then
   FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
 fi
 {{- end }}
+{{- if has "shell" (dig "tools" "groups" (list) .) }}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Shell tool group (tools.groups "shell"): atuin history, the safe-chain npm guard when installed, Homebrew zsh plugins
+# (syntax highlighting last, as its docs ask)
+# ---------------------------------------------------------------------------------------------------------------------
+command -v atuin &>/dev/null && eval "$(atuin init zsh)"
+[ -f "$HOME/.safe-chain/scripts/init-posix.sh" ] && source "$HOME/.safe-chain/scripts/init-posix.sh"
+{{- if eq .chezmoi.os "darwin" }}
+for plugin in zsh-autosuggestions/zsh-autosuggestions.zsh \
+  zsh-history-substring-search/zsh-history-substring-search.zsh \
+  zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  [ -f "{{ .homebrew_prefix }}/share/$plugin" ] && source "{{ .homebrew_prefix }}/share/$plugin"
+done
+{{- end }}
+{{- end }}
 
 
 {{- $prompt := dig "tools" "prompt" "oh-my-posh" . }}

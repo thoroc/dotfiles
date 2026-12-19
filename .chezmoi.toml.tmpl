@@ -95,6 +95,20 @@
 {{-   $jsPm = promptMultichoice "JavaScript package managers/runtimes to install" (list "bun" "pnpm" "yarn" "deno") (list "bun") -}}
 {{- end -}}
 
+{{- /* Optional tool groups (contents in .chezmoidata/tool-groups.yaml, which this template cannot read, so keep the names
+       in step) and GUI apps by cask name. None by default; same stored-list rule as the editors. */ -}}
+{{- $toolGroups := dig "tools" "groups" "" $d -}}
+{{- if not (kindIs "slice" $toolGroups) -}}
+{{-   $toolGroups = promptMultichoice "Optional tool groups to install (none by default)" (list "shell" "git" "lint" "lsp" "ai" "cloud" "containers" "security" "dev" "work") (list) -}}
+{{- end -}}
+{{- $apps := dig "tools" "apps" "" $d -}}
+{{- if not (kindIs "slice" $apps) -}}
+{{-   $apps = list -}}
+{{- end -}}
+{{- if and $darwin (not (kindIs "slice" (dig "tools" "apps" "" $d))) -}}
+{{-   $apps = promptMultichoice "Apps to install (Homebrew casks, none by default)" (list "alt-tab" "betterdisplay" "bruno" "clocker" "doll" "drawio" "finetune" "finicky" "handy" "hiddenbar" "keka" "keycastr" "maccy" "monitorcontrol" "pearcleaner" "postman" "rectangle" "stats" "whispering") (list) -}}
+{{- end -}}
+
 {{- /* Shells */ -}}
 
 {{- /* Prompts */ -}}
@@ -302,6 +316,11 @@ container = {{ $container | quote }}
 editors = {{ $editors | toJson }}
 # JavaScript package managers/runtimes installed with mise: any of "bun", "pnpm", "yarn", "deno"
 js_pm = {{ $jsPm | toJson }}
+# optional tool groups (see .chezmoidata/tool-groups.yaml): any of "shell", "git", "lint", "lsp", "ai", "cloud",
+# "containers", "security", "dev", "work"
+groups = {{ $toolGroups | toJson }}
+# GUI apps to install, by Homebrew cask name (see the "Apps to install" prompt)
+apps = {{ $apps | toJson }}
 # Homebrew tools to move to mise; consumed by the mise config and the migration script
 migrate_to_mise = {{ $moveChosen | toJson }}
 # local LLM runners to install (ollama, jan, msty, lm-studio on Apple Silicon)

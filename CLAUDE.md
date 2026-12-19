@@ -133,6 +133,16 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   separate (detected under `lang`). It gates the mise entries, the `PNPM_HOME` PATH block in `dot_common.zsh.tmpl` and
   the `yarn` alias. Templates read it with `dig "tools" "js_pm" (list "bun" "pnpm") .` so older configs keep the old bun
   and pnpm behaviour until `mise run init` is re-run. Same stored-list rule as `tools.editors`.
+- **Optional tool groups and apps** are the multi-selects `tools.groups` (`shell`, `git`, `lint`, `lsp`, `ai`, `cloud`,
+  `containers`, `security`, `dev`, `work`) and `tools.apps` (cask names), both empty by default with the stored-list
+  rule of `tools.editors`. Each group's tools live once in `.chezmoidata/tool-groups.yaml` as `mise`, `brew` and `cask`
+  lists: the mise config renders the `mise` entries (npm ones only when NodeJS is managed), and
+  `run_onchange_darwin-install-packages` adds the `brew`/`cask` lines and the apps to its bundle. The config template
+  cannot read `.chezmoidata`, so a new group needs its name added to the prompt there too. With both lists empty every
+  rendered file and script is byte-identical to before, so existing machines see no change and the install script does
+  not re-run; keep it that way (trimmed template blocks). The `shell` group also adds atuin, the safe-chain hook (when
+  installed) and the Homebrew zsh plugins to `.zshrc`. A tool belongs to one group only, and never to the base mise
+  config or the install script as well. Language-specific dev tools (one programming language) are left to projects.
 - **delta** is gated by `tools.enable.delta` (default true, read with `dig "tools" "enable" "delta" true .`). It gates
   the mise entries, the Rust toolchain that only exists to compile it on Intel, and the `[pager]`, `[interactive]` and
   `[delta]` sections of the gitconfig. On Intel, delta is compiled by mise (`"cargo:git-delta"`, pinned to a version so

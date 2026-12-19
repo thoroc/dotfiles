@@ -110,6 +110,8 @@ those yourself.
 - macOS defaults (dock, Finder, screenshots, software update, TouchID for sudo) via `run_onchange` scripts
 - A OneDrive LaunchAgent plist
 - Tools listed in `dot_config/mise/config.toml`, managed by `mise` (upgrades wait 7 days after release)
+- Optional tool groups (`tools.groups`, listed in `.chezmoidata/tool-groups.yaml`) and GUI apps (`tools.apps`), none
+  unless chosen at `init`
 
 ## Claude Code config
 

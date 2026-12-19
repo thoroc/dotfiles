@@ -128,7 +128,15 @@ yarn = "latest"
 {{ end -}}
 yq = "latest"
 zoxide = "latest"
-
+{{/* Optional tool groups (tools.groups); the lists live in .chezmoidata/tool-groups.yaml */ -}}
+{{ $node := ne (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
+{{ range $g := (dig "tools" "groups" (list) .) -}}
+{{ range (dig $g "mise" (list) $.toolGroups) -}}
+{{ if or $node (not (hasPrefix "npm:" .)) -}}
+{{ . | quote }} = "latest"
+{{ end -}}
+{{ end -}}
+{{ end }}
 [settings]
 idiomatic_version_file_enable_tools = ["node", "python", "ruby", "rust", "terraform"]
 experimental = true

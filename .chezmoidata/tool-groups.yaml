@@ -1,0 +1,37 @@
+# Optional tool groups, one entry per value of tools.groups (chosen at `chezmoi init`, none by default).
+# mise: entries for dot_config/mise/config.toml (npm: tools only when NodeJS is managed).
+# brew/cask: Homebrew formulae and casks for run_onchange_darwin-install-packages (macOS only).
+# Each tool appears in one group only, and never in the base mise config or the install script.
+toolGroups:
+  shell:
+    mise: ["cargo:dysk", "cargo:tokei", "dust", "github:vladkens/macmon", "pipx:yt-dlp/yt-dlp", "rg", "usage", "vhs"]
+    brew: ["atuin", "bash", "fswatch", "gnu-indent", "gnu-which", "gpatch", "less", "miller", "pv", "tmux", "watch",
+      "zsh-autosuggestions", "zsh-history-substring-search", "zsh-syntax-highlighting"]
+  git:
+    mise: ["lazygit", "lefthook"]
+    brew: ["difftastic", "git-extras", "git-filter-repo", "worktrunk"]
+  lint:
+    mise: ["actionlint", "github:agent-sh/agnix", "github:dprint/dprint", "npm:@ast-grep/cli", "npm:dclint", "npm:doctoc",
+      "shellcheck", "tombi", "yamlfmt", "yamllint"]
+    brew: ["ansible-lint"]
+  lsp:
+    mise: ["github:Feel-ix-343/markdown-oxide", "github:docker/docker-language-server", "marksman",
+      "npm:@actions/languageserver", "terraform-lsp"]
+  ai:
+    mise: ["github:AlexsJones/llmfit", "github:raine/claude-history", "github:rtk-ai/rtk", "npm:agent-browser", "npm:ccusage",
+      "npm:claude-mem", "npm:mcp-remote", "npm:mcpx-cli", "npm:repomix", "npm:skills"]
+    brew: ["arthur-ficial/tap/apfel"]
+  cloud:
+    mise: ["github:huseyinbabal/taws", "npm:aws-cdk", "powerpipe", "steampipe", "tailpipe", "terramate"]
+  containers:
+    mise: ["lazydocker"]
+    brew: ["docker-buildx", "docker-credential-helper"]
+  security:
+    mise: ["aqua:1password/cli", "betterleaks", "cosign", "github:remko/age-plugin-se", "kingfisher", "npm:sfw", "slsa-verifier"]
+    brew: ["gnupg"]
+  dev:
+    mise: ["aube", "github:icampana/dsearch", "pkl"]
+    brew: ["just"]
+  work:
+    mise: ["glab", "okta-aws-cli", "pipx:mcp-atlassian"]
+    cask: ["oktadeveloper/tap/okta", "slack", "soapui", "zoom"]
