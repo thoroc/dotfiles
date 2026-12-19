@@ -3,7 +3,7 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
-- [Prerequisite](#prerequisite)
+- [New Mac](#new-mac)
 - [Setup](#setup)
 - [What gets applied](#what-gets-applied)
 - [Claude Code config](#claude-code-config)
@@ -28,28 +28,94 @@ Other repositories using Chezmoi:
 - <https://github.com/songkg7/dotfiles>
 - <https://macos-defaults.com/>
 
-## Prerequisite
+## New Mac
 
-install the following if not already present on the machine
+Before you start, check on the old Mac that the 1Password secure note holding `~/.config/chezmoi/init-defaults.toml` is
+up to date. That file holds the answers and private values (work identity, git remote patterns, `[finicky]`,
+`[github_app.*]`) that never go in this repo.
 
-- xcode: `xcode-select --install`
-- git
+1. Install the Xcode command line tools, which also provide git:
 
-Homebrew is installed automatically by the configure script if missing.
+   ```sh
+   xcode-select --install
+   ```
+
+2. Put your SSH keys in `~/.ssh` before applying, because commits are signed with them from the first one. Copy the key
+   pairs from the old Mac (`chmod 600` on each private key), or create a new pair with `ssh-keygen -t ed25519` and add
+   the public key to GitHub as both an authentication key and a signing key. The personal and GitHub identities sign
+   with `~/.ssh/id_ed25519.pub` (`user.github.signing_key` changes the GitHub one), the work identity with
+   `~/.ssh/id_ed25519_gitlab.pub`.
+
+3. Clone the repo. HTTPS works before your key is on GitHub; switch the remote to SSH afterwards if you will push:
+
+   ```sh
+   git clone https://github.com/thoroc/dotfiles ~/.dotfiles
+   git -C ~/.dotfiles remote set-url origin git@github.com:thoroc/dotfiles.git
+   ```
+
+4. Copy the content of the 1Password note, then write it to the defaults file. Every key in it is used instead of a
+   prompt; anything missing is asked for in step 6.
+
+   ```sh
+   mkdir -p ~/.config/chezmoi && pbpaste > ~/.config/chezmoi/init-defaults.toml
+   ```
+
+5. Install mise. `.zshrc` activates it from `~/.local/bin/mise`, and the macOS scripts do not install it:
+
+   ```sh
+   curl https://mise.run | sh
+   ```
+
+6. Install chezmoi into `~/.local/bin` and generate the config without applying anything, then read what would change:
+
+   ```sh
+   sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --source ~/.dotfiles
+   ~/.local/bin/chezmoi diff
+   ```
+
+7. Apply. It asks for your password for the `sudo` steps. Know what it changes first:
+   - `~/.claude/settings.json` is replaced whole (when Claude Code is enabled), so back up an existing one.
+   - The Dock is reset: its settings, and the pinned apps become Finder, your terminal, your browser and Apps.
+   - TouchID is enabled for `sudo`, and automatic macOS update checks, downloads and installs are turned on.
+   - Homebrew is installed if missing, then the chosen packages and apps.
+
+   ```sh
+   ~/.local/bin/chezmoi apply
+   ```
+
+8. Set up a secrets backend for fnox. This repo's fnox config (`dot_config/fnox/config.toml.tmpl`) reads secrets from
+   the macOS keychain; fnox also supports other providers (see the [fnox docs](https://github.com/jdx/fnox)), and the
+   template is where to change it. With the keychain, an optional classic GitHub PAT (no scopes) avoids rate limits for
+   Homebrew and mise; this prompts for the value:
+
+   ```sh
+   security add-generic-password -U -s fnox -a GITHUB_TOKEN -w
+   ```
+
+   GitHub App tokens for `gh` are set up separately: see [GitHub tokens](#github-tokens).
+
+9. Open a new terminal, install the mise tools, and apply once more: the Claude Code MCP registration and the Obsidian
+   environment need tools from mise, and retry on this apply.
+
+   ```sh
+   cd ~/.dotfiles && mise trust && mise install && mise run apply
+   ```
+
+10. If you will commit to this repo, install the git hooks with `mise run prepare`.
+
+On a Mac that already has chezmoi or an older dotfiles setup, these steps are not enough on their own: first move
+`~/.config/chezmoi/` and any `~/.local/share/chezmoi` aside, and back up `~/.claude/settings.json`, then follow them
+from step 3.
+
+How zsh loads the shell files this repo manages is explained in [docs/ZSH_ON_MAC.md](docs/ZSH_ON_MAC.md).
 
 ## Setup
 
-Run:
-
-```sh
-git clone https://github.com/thoroc/dotfiles ~/.dotfiles
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --source ~/.dotfiles
-```
-
-`init` prompts for identity (email, username, GitHub details), project directories, shell, which notes tools you use,
-and which optional tools, languages and browsers to install. Answers are stored in `~/.config/chezmoi/chezmoi.toml`, and
-each question is only asked once. The config pins chezmoi's source directory to `~/.dotfiles`, so always clone there and
-pass `--source ~/.dotfiles`: chezmoi's default location (`~/.local/share/chezmoi`) is not used.
+The [New Mac](#new-mac) steps run `chezmoi init` with the source pinned to `~/.dotfiles`. `init` prompts for identity
+(email, username, GitHub details), project directories, shell, which notes tools you use, and which optional tools,
+languages and browsers to install. Answers are stored in `~/.config/chezmoi/chezmoi.toml`, and each question is only
+asked once. The config pins chezmoi's source directory to `~/.dotfiles`, so always clone there and pass
+`--source ~/.dotfiles`: chezmoi's default location (`~/.local/share/chezmoi`) is not used.
 
 To skip the prompts, copy `init-defaults.example.toml` to `~/.config/chezmoi/init-defaults.toml` and edit it (it stays
 outside the repo, so private values such as vault paths are not committed). `chezmoi init` (and `mise run init`) reads
