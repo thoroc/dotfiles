@@ -34,6 +34,23 @@ fi
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Completions: every fpath entry goes before compinit, and compinit before anything that calls compdef (zoxide below).
+# The dump is rebuilt at most once a day; -u skips the prompt about insecure folders.
+# ---------------------------------------------------------------------------------------------------------------------
+{{- if eq .chezmoi.os "darwin" }}
+fpath=("{{ .homebrew_prefix }}/share/zsh-completions" $fpath)
+{{- end }}
+_zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
+autoload -Uz compinit
+if [[ -f "$_zcompdump" && -z "$(find "$_zcompdump" -mtime +0 2>/dev/null)" ]]; then
+  compinit -C -u -d "$_zcompdump"
+else
+  compinit -u -d "$_zcompdump"
+fi
+unset _zcompdump
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # zoxide: https://github.com/ajeetdsouza/zoxide
 # Lives here, not in .zprofile: it is installed by mise, which is only on PATH after the activation above, and
 # non-login interactive shells (tmux panes, IDE terminals) never read .zprofile.
@@ -71,10 +88,6 @@ command -v zoxide &>/dev/null && eval "$(zoxide init --cmd cd zsh)"
 #/usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_ed25519_gitlab
 #/usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_rsa
 /usr/bin/ssh-add --apple-load-keychain -q
-
-if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-fi
 {{- end }}
 {{- if has "shell" (dig "tools" "groups" (list) .) }}
 
