@@ -7,7 +7,7 @@
     },
     {
       "id": "c2",
-      "criterion": "Uses the id_ed25519_<server> naming and gives the ssh-keygen command for a missing key, to be run by the person",
+      "criterion": "Settles the signing mode first, then names the key files that mode expects (fixed pair: id_ed25519.pub and id_ed25519_gitlab.pub; server list: id_ed25519_<name>.pub) and gives the ssh-keygen command for a missing key, to be run by the person",
       "max_score": 20
     },
     {

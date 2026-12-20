@@ -43,25 +43,28 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   writes to the system update settings sit behind `tools.enable.macos_updates` (default true, read with `dig`; the
   default render is byte-identical to the ungated one, so no machine re-runs the script for it). Template comment or
   brace errors here break `chezmoi apply` entirely. `run_onchange_after_darwin-install-mise` installs mise into
-  `~/.local/bin` when it is missing and runs `mise install`, re-running when the mise config template changes (like the
-  Linux script); it reads the classic PAT from the keychain when `MISE_GITHUB_TOKEN` is unset. After-scripts run in
-  target-name order, so it runs before the brew-to-mise migration and the Claude MCP registration.
-  `run_after_register-claude-mcp` (all platforms, gated on `tools.ai.claude`) registers `codebase-memory-mcp` at Claude
-  Code's user scope with the `claude` CLI, because `~/.claude/.mcp.json` only loads inside `~/.claude`. It is
-  deliberately not `run_onchange_`: it renders empty once `~/.claude.json` has the right command, so it retries until it
-  succeeds. The binary path is repeated in `dot_claude/dot_mcp.json.tmpl`; change both. The Python environment the
-  Obsidian scripts use (`~/.claude/venvs/memory`) is not managed: README step 8 has the `uv` commands, which list the
-  packages the scripts import (`mcp`, `numpy`, `sqlite-vec`, `model2vec`). Add a package there when an Obsidian script
-  gains an import.
+  `~/.local/bin` when it is missing and runs `mise install`, re-running when the rendered mise config changes (it hashes
+  `includeTemplate`, so tool groups and answers count; like the Linux script); it reads the classic PAT from the
+  keychain when `MISE_GITHUB_TOKEN` is unset. After-scripts run in target-name order, so it runs before the brew-to-mise
+  migration and the Claude MCP registration. `run_after_register-claude-mcp` (all platforms, gated on `tools.ai.claude`)
+  registers `codebase-memory-mcp` at Claude Code's user scope with the `claude` CLI, because `~/.claude/.mcp.json` only
+  loads inside `~/.claude`. It is deliberately not `run_onchange_`: it renders empty once `~/.claude.json` has the right
+  command, so it retries until it succeeds. The binary path is repeated in `dot_claude/dot_mcp.json.tmpl`; change both.
+  The Python environment the Obsidian scripts use (`~/.claude/venvs/memory`) is not managed: README step 8 has the `uv`
+  commands, which list the packages the scripts import (`mcp`, `numpy`, `sqlite-vec`, `model2vec`). Add a package there
+  when an Obsidian script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
 - **`dot_config/`** holds tool configs: `zsh` (aliases, functions, profile, env, rc), `gitconfig` (main plus
   github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
   list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`
-  (tasks). `.zshrc` initialises completions (`compinit`, dump rebuilt at most daily) right after `mise activate` and
-  before `zoxide`; a new completion folder goes on `fpath` in that section, above `compinit`. The aliases are sourced
-  last, because the `-h` and `--help` global aliases expand inside anything sourced after them (they broke
-  `sdkman-init.sh`).
+  (tasks). `.common.zsh` (sourced by `.zshenv` and `.zshrc`) starts with `typeset -gU path manpath`, puts Homebrew's
+  `bin` and `sbin` on PATH explicitly (shells that skip `.zprofile` and `.zshrc` have no other route), then the GNU
+  `gnubin` folders with a `(N)` glob qualifier, so a Mac with no GNU formulae does not abort the file. Keg-only formulae
+  are not put on PATH; the brew Java block adds `openjdk@11` explicitly. `.zshrc` initialises completions (`compinit`,
+  dump rebuilt at most daily) right after `mise activate` and before `zoxide`; a new completion folder goes on `fpath`
+  in that section, above `compinit`. The aliases are sourced last, because the `-h` and `--help` global aliases expand
+  inside anything sourced after them (they broke `sdkman-init.sh`).
 - **`dot_claude/`** manages the portable parts of `~/.claude`, which must be a real directory (the standard location),
   not a symlink: chezmoi would replace a symlink with a directory. It covers (`CLAUDE.md.tmpl`, `hooks/`,
   `settings.json.tmpl`, `dot_mcp.json.tmpl`, `obsidian/*.py.tmpl`). Skills, agents, plugins and runtime data are
