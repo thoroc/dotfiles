@@ -1,0 +1,11 @@
+{{- /* The name, email and signingkey lines of one git server (git.servers in the data), indented for a [user] block,
+       with no trailing newline. Called with (dict "name" <server name> "root" <template data>). */ -}}
+{{- $root := .root -}}
+{{- range (dig "git" "servers" (list) $root) -}}
+{{-   if eq .name $.name -}}
+{{-     $u := $root.user.work -}}
+{{-     if eq (dig "identity" "work" .) "github" -}}{{- $u = $root.user.github -}}{{- end -}}
+{{-     $key := dig "signing_key" (joinPath $root.chezmoi.homeDir ".ssh" (printf "id_ed25519_%s.pub" .name)) . -}}
+{{-     printf "\tname = %s\n\temail = %s\n\tsigningkey = %s" (dig "user_name" $u.name .) (dig "user_email" $u.email .) $key -}}
+{{-   end -}}
+{{- end -}}
