@@ -79,8 +79,9 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   (work identity) for `~/<gitlab_projects_dir>/` (prompted, default `Projects/gitlab`) and `.gitconfig_github` for
   `~/Projects/<gh_projects_dir>/`. `remote` uses `includeIf "hasconfig:remote.*.url:…"` with the lists
   `git.work_remote_patterns` and `git.github_remote_patterns` (git 2.36 or later; older git ignores the condition
-  silently). `.gitconfig_github` signs with `user.github.signing_key`, which defaults to the base key. Real remote
-  patterns belong in `init-defaults.toml`; the repo defaults are placeholders (`acme`).
+  silently). The base `[user]` and `.gitconfig_github` both sign with `user.github.signing_key` (default
+  `~/.ssh/id_ed25519.pub`). Real remote patterns belong in `init-defaults.toml`; the repo defaults are placeholders
+  (`acme`).
 - **Already-installed apps are not asked about.** For the container runtime and LLM runners the template uses a stored
   or defaults-file answer first, then treats an existing `/Applications/<App>.app` as yes, and only then prompts
   (`promptChoice`/`promptMultichoice`, not `...Once`, because the answer is derived). Reuse that pattern for other app
