@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CHROME_WORK_PROFILE } from "../config.ts";
-import { CHROME_APP } from "../processes-info.ts";
+import { CHROME_WORK_PROFILE, TOOLING_BROWSER } from "../config.ts";
 import { matchesHandler } from "../test-utils.ts";
 import { microsoftHandler } from "./microsoft.ts";
 
@@ -96,10 +95,9 @@ describe("microsoftHandler", () => {
 	});
 
 	describe("browser", () => {
-		test("opens Chrome in the configured work profile", () => {
+		test("opens the tooling browser in the configured work profile", () => {
 			expect(microsoftHandler.browser).toEqual({
-				name: CHROME_APP.bundleId,
-				appType: "bundleId",
+				...TOOLING_BROWSER,
 				profile: CHROME_WORK_PROFILE,
 			});
 		});

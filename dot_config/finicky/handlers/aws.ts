@@ -1,6 +1,6 @@
 import type { BrowserHandler } from "/Applications/Finicky.app/Contents/Resources/finicky.d.ts";
+import { WORK_BROWSER } from "../config.ts";
 import { isDomain } from "../domain.ts";
-import { FIREFOX_APP } from "../processes-info.ts";
 
 export const awsHandler: BrowserHandler = {
 	match: (url: URL) => {
@@ -13,5 +13,5 @@ export const awsHandler: BrowserHandler = {
 				url.searchParams.has("client_id"))
 		);
 	},
-	browser: FIREFOX_APP.bundleId,
+	browser: WORK_BROWSER,
 };

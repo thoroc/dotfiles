@@ -1,7 +1,6 @@
 import type { BrowserHandler } from "/Applications/Finicky.app/Contents/Resources/finicky.d.ts";
-import { INTRANET_HOST } from "../config.ts";
+import { INTRANET_HOST, WORK_BROWSER } from "../config.ts";
 import { isDomain } from "../domain.ts";
-import { FIREFOX_APP } from "../processes-info.ts";
 
 export const workHandler: BrowserHandler = {
 	match: [
@@ -15,5 +14,5 @@ export const workHandler: BrowserHandler = {
 		// Power Automate
 		(url: URL) => isDomain(url.host, "powerautomate.com"),
 	],
-	browser: FIREFOX_APP.bundleId,
+	browser: WORK_BROWSER,
 };

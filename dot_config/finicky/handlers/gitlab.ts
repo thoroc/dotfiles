@@ -1,7 +1,6 @@
 import type { BrowserHandler } from "/Applications/Finicky.app/Contents/Resources/finicky.d.ts";
-import { GITLAB_ORG_PATH } from "../config.ts";
+import { GITLAB_ORG_PATH, WORK_BROWSER } from "../config.ts";
 import { isDomain } from "../domain.ts";
-import { FIREFOX_APP } from "../processes-info.ts";
 
 export const gitlabHandler: BrowserHandler = {
 	match: (url: URL) => {
@@ -16,5 +15,5 @@ export const gitlabHandler: BrowserHandler = {
 			url.pathname.startsWith("/users/sign_in")
 		);
 	},
-	browser: FIREFOX_APP.bundleId,
+	browser: WORK_BROWSER,
 };

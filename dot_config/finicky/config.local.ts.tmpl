@@ -12,3 +12,26 @@ export const REFINED_SITE_DOMAIN = {{ dig "refined_site_domain" "your-workspace.
 export const GITLAB_PAGES_HOST = {{ dig "gitlab_pages_host" "your-group.gitlab.io" $f | toJson }};
 // Chrome profile display name (not the folder name) that Microsoft sign-in links open in.
 export const CHROME_WORK_PROFILE = {{ dig "chrome_work_profile" "your-chrome-profile-name" $f | toJson }};
+// Hosts (and their subdomains) that open in the work browser, beyond the work sites the handlers already know.
+export const EXTRA_WORK_HOSTS: string[] = {{ dig "extra_work_hosts" (list) $f | toJson }};
+
+// Browser roles: work sites, everything else (the fallback), and tooling (the work LLM provider, GitLab Pages, local
+// HTML; Microsoft sign-in too, in CHROME_WORK_PROFILE). Names from .chezmoidata/finicky-browsers.yaml; a profile is
+// only passed to Chromium browsers.
+export type BrowserRole = { name: string; appType: "bundleId"; profile?: string };
+{{- range (list (list "work" "WORK_BROWSER" "firefox") (list "personal" "PERSONAL_BROWSER" "brave") (list "tooling" "TOOLING_BROWSER" "chrome")) }}
+{{-   $role := index . 0 }}
+{{-   $default := index . 2 }}
+{{-   $name := dig (printf "%s_browser" $role) $default $f }}
+{{-   if not (hasKey $.finickyBrowsers $name) }}
+{{-     warnf "finicky: %s_browser %q is not one of %s; using %s" $role $name (keys $.finickyBrowsers | sortAlpha | join ", ") $default }}
+{{-     $name = $default }}
+{{-   end }}
+{{-   $browser := index $.finickyBrowsers $name }}
+{{-   $profile := dig (printf "%s_profile" $role) "" $f }}
+{{-   if and $profile (not $browser.chromium) }}
+{{-     warnf "finicky: %s_profile is ignored, because %s is not a Chromium browser" $role $name }}
+{{-     $profile = "" }}
+{{-   end }}
+export const {{ index . 1 }}: BrowserRole = { name: {{ $browser.bundleId | toJson }}, appType: "bundleId"{{ with $profile }}, profile: {{ . | toJson }}{{ end }} };
+{{- end }}

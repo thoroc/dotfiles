@@ -1,7 +1,7 @@
 import type { BrowserHandler } from "/Applications/Finicky.app/Contents/Resources/finicky.d.ts";
 
+import { TOOLING_BROWSER } from "../config.ts";
 import { isDomain } from "../domain.ts";
-import { CHROME_APP } from "../processes-info.ts";
 
 export const anthropicHandler: BrowserHandler = {
 	match: (url: URL) => {
@@ -10,5 +10,5 @@ export const anthropicHandler: BrowserHandler = {
 			url.pathname.startsWith("/oauth")
 		);
 	},
-	browser: CHROME_APP.bundleId,
+	browser: TOOLING_BROWSER,
 };

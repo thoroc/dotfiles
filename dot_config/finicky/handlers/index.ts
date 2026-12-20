@@ -1,5 +1,6 @@
 export { anthropicHandler } from "./anthropic.ts";
 export { awsHandler } from "./aws.ts";
+export { extraWorkHandler } from "./extra-work.ts";
 export { gitlabHandler } from "./gitlab.ts";
 export { gitlabPagesHandler } from "./gitlab-pages.ts";
 export { internalHandler } from "./internal.ts";
