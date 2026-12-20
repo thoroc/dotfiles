@@ -2,8 +2,8 @@
 #!/bin/bash
 # System basics with apt, then every CLI with mise (the list lives in dot_config/mise/config.toml.tmpl).
 # "after": chezmoi must have written ~/.config/mise/config.toml before `mise install` runs.
-# Re-runs when this script or the mise config changes.
-# mise config: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# Re-runs when this script or the rendered mise config changes (tool groups and answers included).
+# mise config: {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
 set -euo pipefail
 
 SUDO=""

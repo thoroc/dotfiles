@@ -4,8 +4,8 @@
 # which is where the official installer puts it; a mise already on PATH (for example from Homebrew) is used as it is.
 # "after": chezmoi must have written ~/.config/mise/config.toml before `mise install` runs. After-scripts run in name
 # order, so this one runs before darwin-migrate-brew-to-mise and register-claude-mcp, which both need mise tools.
-# Re-runs when this script or the mise config changes.
-# mise config: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+# Re-runs when this script or the rendered mise config changes (tool groups and answers included).
+# mise config: {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
