@@ -1,0 +1,12 @@
+{{- /* The include file of one git server, ~/.config/gitconfig/servers/<name>.gitconfig. Each server has a one-line
+       stub in dot_config/gitconfig/servers/ that calls this with (dict "name" <server name> "root" .). */ -}}
+[user]
+{{ template "gitconfig-user" . }}
+{{- range (dig "git" "servers" (list) .root) }}
+{{-   if and (eq .name $.name) (eq (dig "identity" "work" .) "github") }}
+
+[github]
+	user = {{ $.root.user.github.name }}
+	email = {{ $.root.user.github.email }}
+{{-   end }}
+{{- end }}

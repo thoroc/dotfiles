@@ -74,3 +74,12 @@ Library
 {{ if not (has "shell" (dig "tools" "groups" (list) .)) -}}
 .config/atuin
 {{ end -}}
+# Per-server git include files: only the servers listed in git.servers (none without the list)
+{{ if (dig "git" "servers" (list) .) -}}
+.config/gitconfig/servers/*
+{{ range (dig "git" "servers" (list) .) -}}
+!.config/gitconfig/servers/{{ .name }}.gitconfig
+{{ end -}}
+{{ else -}}
+.config/gitconfig/servers
+{{ end -}}

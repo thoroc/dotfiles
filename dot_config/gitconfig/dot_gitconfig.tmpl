@@ -24,12 +24,33 @@
 
 [user]
 	userConfigOnly = true
-	name = {{ .user.github.name }}
+{{ if (dig "git" "servers" (list) .) -}}
+{{ template "gitconfig-user" (dict "name" .git.default "root" .) }}
+{{- else }}	name = {{ .user.github.name }}
 	email = {{ .user.github.email }}
 	signingkey = {{ dig "user" "github" "signing_key" (joinPath .chezmoi.homeDir ".ssh/id_ed25519.pub") . }}
+{{- end }}
 
-{{/* Identity includes. git.match "gitdir" (default) picks by folder, "remote" by remote URL (git 2.36 or later). */ -}}
-{{ if eq (dig "git" "match" "gitdir" .) "remote" -}}
+{{/* Identity includes. git.match "gitdir" (default) picks by folder, "remote" by remote URL (git 2.36 or later).
+     With git.servers, one include per server pattern or folder, in list order, so the last matching server wins. */ -}}
+{{ if (dig "git" "servers" (list) .) -}}
+{{ range (dig "git" "servers" (list) .) -}}
+{{ $path := printf "%s/.config/gitconfig/servers/%s.gitconfig" $.chezmoi.homeDir .name -}}
+{{ if eq (dig "git" "match" "gitdir" $) "remote" -}}
+{{ range (dig "remote_patterns" (list) .) -}}
+[includeIf "hasconfig:remote.*.url:{{ . }}"]
+	path = {{ $path }}
+
+{{ end -}}
+{{ else -}}
+{{ range (dig "dirs" (list) .) -}}
+[includeIf "gitdir:{{ $.chezmoi.homeDir }}/{{ trimSuffix "/" . }}/"]
+	path = {{ $path }}
+
+{{ end -}}
+{{ end -}}
+{{ end -}}
+{{ else if eq (dig "git" "match" "gitdir" .) "remote" -}}
 {{ range (dig "git" "work_remote_patterns" (list "git@gitlab.com:acme/**" "https://gitlab.com/acme/**") .) -}}
 [includeIf "hasconfig:remote.*.url:{{ . }}"]
 	path = {{ $.chezmoi.homeDir }}/.config/gitconfig/.gitconfig_gitlab

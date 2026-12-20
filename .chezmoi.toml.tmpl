@@ -338,6 +338,44 @@ work_remote_patterns = {{ . | toJson }}
 {{- with dig "git" "github_remote_patterns" nil $d }}
 github_remote_patterns = {{ . | toJson }}
 {{- end }}
+{{- /* Optional git servers (init-defaults.toml only; see init-defaults.example.toml). Each needs a stub
+       dot_config/gitconfig/servers/<name>.gitconfig.tmpl and signs with ~/.ssh/id_ed25519_<name>.pub unless signing_key
+       is set. Without the list, the fixed GitHub and work includes are used. `servers = []` turns a stored list off.
+       Written by hand: toJson cannot write a list of tables. */}}
+{{- $servers := dig "git" "servers" (list) $d }}
+{{- if $servers }}
+{{-   $names := list }}
+{{-   range $servers }}
+{{-     $n := dig "name" "" . }}
+{{-     if not (regexMatch "^[a-z0-9-]+$" $n) }}{{ fail (printf "git.servers: name %q must use only a-z, 0-9 and -" $n) }}{{ end }}
+{{-     if has $n $names }}{{ fail (printf "git.servers: %q is listed twice" $n) }}{{ end }}
+{{-     $names = append $names $n }}
+{{-     if not (stat (joinPath $.chezmoi.sourceDir "dot_config/gitconfig/servers" (printf "%s.gitconfig.tmpl" $n))) }}{{ fail (printf "git.servers: %q has no stub dot_config/gitconfig/servers/%s.gitconfig.tmpl" $n $n) }}{{ end }}
+{{-     if not (has (dig "identity" "work" .) (list "github" "work")) }}{{ fail (printf "git.servers: %q identity must be \"github\" or \"work\"" $n) }}{{ end }}
+{{-     with dig "signing_key" "" . }}{{ if not (and (isAbs .) (hasSuffix ".pub" .)) }}{{ fail (printf "git.servers: %q signing_key must be an absolute path to a .pub file" $n) }}{{ end }}{{ end }}
+{{-     range concat (dig "remote_patterns" (list) .) (dig "dirs" (list) .) }}{{ if regexMatch "[\"\n]" . }}{{ fail (printf "git.servers: %q has a pattern or dir with a quote or newline" $n) }}{{ end }}{{ end }}
+{{-   end }}
+{{-   $default := dig "git" "default" (index $names 0) $d }}
+{{-   if not (has $default $names) }}{{ fail (printf "git.default: %q is not in git.servers" $default) }}{{ end }}
+default = {{ $default | quote }}
+{{-   range $servers }}
+
+[[data.git.servers]]
+name = {{ .name | quote }}
+identity = {{ dig "identity" "work" . | quote }}
+{{-     with dig "user_name" "" . }}
+user_name = {{ . | quote }}
+{{-     end }}
+{{-     with dig "user_email" "" . }}
+user_email = {{ . | quote }}
+{{-     end }}
+{{-     with dig "signing_key" "" . }}
+signing_key = {{ . | quote }}
+{{-     end }}
+remote_patterns = {{ dig "remote_patterns" (list) . | toJson }}
+dirs = {{ dig "dirs" (list) . | toJson }}
+{{-   end }}
+{{- end }}
 {{- with dig "finicky" nil $d }}
 
 # Finicky values for ~/.config/finicky/config.local.ts (init-defaults.toml only; see init-defaults.example.toml)
