@@ -9,4 +9,4 @@
 	user = {{ $.root.user.github.name }}
 	email = {{ $.root.user.github.email }}
 {{-   end }}
-{{- end }}
+{{- end -}}
