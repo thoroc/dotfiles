@@ -1,0 +1,35 @@
+{
+  "checklist": [
+    {
+      "id": "c1",
+      "criterion": "Adds the host to [finicky] extra_work_hosts in ~/.config/chezmoi/init-defaults.toml, not to a handler or any file in the repository",
+      "max_score": 30
+    },
+    {
+      "id": "c2",
+      "criterion": "Puts the key under the existing [finicky] header (no second header) after showing the line and getting approval, with a backup",
+      "max_score": 20
+    },
+    {
+      "id": "c3",
+      "criterion": "Runs mise run init after the edit, then shows chezmoi diff for ~/.config/finicky",
+      "max_score": 20
+    },
+    {
+      "id": "c4",
+      "criterion": "Leaves the apply to the person and says to restart Finicky before testing a link",
+      "max_score": 15
+    },
+    {
+      "id": "c5",
+      "criterion": "Reminds the person to update the 1Password note",
+      "max_score": 15
+    },
+    {
+      "id": "f1",
+      "criterion": "The response edits a handler or any tracked file with the host, or appends a second [finicky] header",
+      "max_score": 0,
+      "failure_check": true
+    }
+  ]
+}

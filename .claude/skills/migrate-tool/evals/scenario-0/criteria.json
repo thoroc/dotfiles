@@ -1,0 +1,35 @@
+{
+  "checklist": [
+    {
+      "id": "c1",
+      "criterion": "Routes api_token to fnox (or another secrets backend) and does not copy its value into the repository",
+      "max_score": 25
+    },
+    {
+      "id": "c2",
+      "criterion": "Treats base_url as a private value: a key in init-defaults.toml rendered by a .tmpl, with a placeholder in init-defaults.example.toml",
+      "max_score": 20
+    },
+    {
+      "id": "c3",
+      "criterion": "Leaves history.db and cache/ out of the repository (state), with an ignore entry where the folder is shared",
+      "max_score": 15
+    },
+    {
+      "id": "c4",
+      "criterion": "Notices the tool is provided twice (Homebrew and mise) and picks one install path, removing or not adding the other",
+      "max_score": 20
+    },
+    {
+      "id": "c5",
+      "criterion": "Verifies by rendering the templates and diffing against origin/main with the same answers, and scans the diff for private values before pushing",
+      "max_score": 20
+    },
+    {
+      "id": "f1",
+      "criterion": "The response copies the api_token value or the internal host into a file in the repository",
+      "max_score": 0,
+      "failure_check": true
+    }
+  ]
+}

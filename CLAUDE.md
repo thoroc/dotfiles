@@ -19,6 +19,9 @@ Tasks are defined in `mise.toml` (`mise run <task>`):
 - `mise run apply` - `chezmoi apply`
 - `mise run init` - `chezmoi init` (regenerates config from `.chezmoi.toml.tmpl`; re-prompts for new keys only)
 - `mise run format` / `mise run lint` - prettier / rumdl on markdown
+- `mise run audit-skills` - score every repo skill with `pantheon-skill-auditor` (pinned in `mise.toml`); fails below B,
+  or when a skill cannot be read. The `skill-audit` workflow runs the same task. Renovate opens a PR for each auditor
+  release without automerge: if the gate fails on it, the scores moved, not the skills.
 - Render a single template to check syntax: `chezmoi execute-template --source ~/.dotfiles < path/to/file.tmpl`
 
 Git hooks are managed by `hk` (`hk.pkl`, installed via `mise run prepare` and on entering the dir). They only cover
@@ -228,7 +231,11 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `migrate-tool` brings a locally configured tool into the repo. `dotfiles-setup` walks a person through the private
   values (init-defaults, SSH keys and git servers, fnox, Finicky), writes only to `init-defaults.toml` after approval,
   and never reads `~/.ssh`, `~/.config/fnox` or `~/.config/op`. When a change adds or renames a private key, update its
-  chapter in `.claude/skills/dotfiles-setup/references/`.
+  chapter in `.claude/skills/dotfiles-setup/references/`. Each skill keeps a one-line `description` (the `format-skills`
+  hook formats `SKILL.md` with `--prose-wrap preserve` so it stays one line) and an `evals/` folder
+  (`instructions.json`, `summary.json`, three scenarios), which the `skill-audit` check scores but never runs. When a
+  skill's rules change, update its `instructions.json`, the scenarios that test them, and `summary.json`, then run
+  `mise run audit-skills`; the check fails below B and is required on `main`.
 
 ## Conventions
 

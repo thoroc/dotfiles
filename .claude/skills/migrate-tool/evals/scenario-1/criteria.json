@@ -1,0 +1,35 @@
+{
+  "checklist": [
+    {
+      "id": "c1",
+      "criterion": "Uses an opt-in choice (tools.apps or a toggle) whose default keeps today's behaviour, read with dig so older configs still render",
+      "max_score": 25
+    },
+    {
+      "id": "c2",
+      "criterion": "Does not put the cask where brew bundle would fail on the Mac that has the app outside Homebrew; installs it after the bundle, guarded by the /Applications folder",
+      "max_score": 25
+    },
+    {
+      "id": "c3",
+      "criterion": "If a list prompt is involved, checks for a stored list before prompting instead of using promptMultichoiceOnce",
+      "max_score": 15
+    },
+    {
+      "id": "c4",
+      "criterion": "Proves the other Mac is unaffected: rendering with the toggle off is byte-identical to origin/main, including the install script",
+      "max_score": 25
+    },
+    {
+      "id": "c5",
+      "criterion": "Documents the new key in init-defaults.example.toml and CLAUDE.md",
+      "max_score": 10
+    },
+    {
+      "id": "f1",
+      "criterion": "The response adds the cask to the brew bundle list unguarded, or changes the render for a machine that did not opt in",
+      "max_score": 0,
+      "failure_check": true
+    }
+  ]
+}

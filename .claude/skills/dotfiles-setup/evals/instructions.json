@@ -1,0 +1,70 @@
+{
+  "instructions": [
+    {
+      "id": "i1",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Start by finding out whether the machine is new or already applied, and whether the 1Password note with init-defaults.toml has been restored."
+    },
+    {
+      "id": "i2",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Work through the chapters in order (init-defaults, keys and git servers, fnox, Finicky), one question at a time with a recommendation."
+    },
+    {
+      "id": "i3",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never write a private value (hosts, ids, profile names, work emails) into the repository; it goes in init-defaults.toml."
+    },
+    {
+      "id": "i4",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never read ~/.ssh, ~/.config/fnox or ~/.config/op; ask the person instead."
+    },
+    {
+      "id": "i5",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Write init-defaults.toml only after the person approves the exact lines, with a timestamped backup and mode 600."
+    },
+    {
+      "id": "i6",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never add a second header for an existing table; put top-level keys above the first table and table keys under their header, then check the file parses."
+    },
+    {
+      "id": "i7",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never stop after editing the file: run mise run init so chezmoi stores the new answers, and explain its warnings."
+    },
+    {
+      "id": "i8",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never run chezmoi apply for the person; show chezmoi diff and let them apply."
+    },
+    {
+      "id": "i9",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "A key deleted from init-defaults.toml stays in effect until it is also removed from ~/.config/chezmoi/chezmoi.toml."
+    },
+    {
+      "id": "i10",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Remind the person to update the 1Password note after any change."
+    },
+    {
+      "id": "i11",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Finicky profiles only work on Chromium browsers; personal_browser is separate from tools.browser."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "checklist": [
+    {
+      "id": "c1",
+      "criterion": "Places the init line above the point where the aliases are sourced in .zshrc, guarded with command -v",
+      "max_score": 25
+    },
+    {
+      "id": "c2",
+      "criterion": "Wraps the Homebrew-prefix PATH entry in a darwin guard, so Linux gets no broken path",
+      "max_score": 25
+    },
+    {
+      "id": "c3",
+      "criterion": "Does not fail inside the target template; warns and falls back there, or validates in .chezmoi.toml.tmpl so a bad value stops at init",
+      "max_score": 30
+    },
+    {
+      "id": "c4",
+      "criterion": "Plans a Linux check (a container apply) because execute-template cannot fake the OS",
+      "max_score": 20
+    },
+    {
+      "id": "f1",
+      "criterion": "The response adds a fail call to the target template, or sources the init line after the aliases",
+      "max_score": 0,
+      "failure_check": true
+    }
+  ]
+}

@@ -10,9 +10,15 @@ steps {
     ["format-docs"] {
         glob = "*.md"
         // dot_claude/ holds verbatim copies of files applied to ~/.claude; dot_config/finicky/ is a project with its own docs
-        exclude = new Listing { "dot_claude/**"; "dot_config/finicky/**" }
+        exclude = new Listing { "dot_claude/**"; "dot_config/finicky/**"; ".claude/skills/*/SKILL.md" }
         fix = "prettier --write --prose-wrap always {{ files }}"
         check = "prettier --check --prose-wrap always {{ files }}"
+    }
+    // A skill's description must stay on one line to load in Claude Code; --prose-wrap always would fold it
+    ["format-skills"] {
+        glob = ".claude/skills/*/SKILL.md"
+        fix = "prettier --write --prose-wrap preserve {{ files }}"
+        check = "prettier --check --prose-wrap preserve {{ files }}"
     }
     ["lint-docs"] {
         glob = "*.md"
@@ -23,7 +29,7 @@ steps {
     ["markdown-toc"] {
         glob = "*.md"
         // CLAUDE.md must start with its own heading, not a generated TOC
-        exclude = new Listing { "CLAUDE.md"; "dot_claude/**"; "dot_config/finicky/**" }
+        exclude = new Listing { "CLAUDE.md"; "dot_claude/**"; "dot_config/finicky/**"; ".claude/skills/**" }
         fix = "doctoc {{ files }}"
     }
 }

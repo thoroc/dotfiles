@@ -1,0 +1,1 @@
+Tests whether the agent applies the dotfiles-setup skill: send a work tool's links to the work browser.
