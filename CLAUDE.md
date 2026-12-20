@@ -19,6 +19,9 @@ Tasks are defined in `mise.toml` (`mise run <task>`):
 - `mise run apply` - `chezmoi apply`
 - `mise run init` - `chezmoi init` (regenerates config from `.chezmoi.toml.tmpl`; re-prompts for new keys only)
 - `mise run format` / `mise run lint` - prettier / rumdl on markdown
+- `mise run audit-skills` - score every repo skill with `pantheon-skill-auditor` (pinned in `mise.toml`); fails below B,
+  or when a skill cannot be read. The `skill-audit` workflow runs the same task. Renovate opens a PR for each auditor
+  release without automerge: if the gate fails on it, the scores moved, not the skills.
 - Render a single template to check syntax: `chezmoi execute-template --source ~/.dotfiles < path/to/file.tmpl`
 
 Git hooks are managed by `hk` (`hk.pkl`, installed via `mise run prepare` and on entering the dir). They only cover

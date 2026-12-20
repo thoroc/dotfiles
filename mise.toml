@@ -4,6 +4,8 @@ hk = "2.0.1"
 rumdl = "0.3.9"
 betterleaks = "1.10.1"
 kingfisher = "2.20.0"
+# Scores the repo skills; the skill-audit workflow and mise run audit-skills use this pin
+"github:pantheon-org/pantheon-skill-auditor" = "0.5.0"
 
 [hooks]
 enter = "mise install --quiet"
@@ -28,6 +30,35 @@ run = "prettier --write --prose-wrap always '*.md'"
 [tasks.lint]
 description = "Lint markdown files"
 run = "rumdl check ."
+
+[tasks.audit-skills]
+description = "Score every repo skill with pantheon-skill-auditor; fails below B or when a skill cannot be read"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob
+# The ./ prefix matters: plain relative paths are read as domain/skill and score nothing, with exit 0
+skills=(./.claude/skills/*/SKILL.md)
+count=0
+for skill in "${skills[@]}"; do count=$((count + 1)); done
+if [ "$count" -eq 0 ]; then
+  echo "audit-skills: no skills found under .claude/skills" >&2
+  exit 1
+fi
+status=0
+out=$(pantheon-skill-auditor batch "${skills[@]}" --fail-below B "$@") || status=$?
+printf '%s\n' "$out"
+if grep -q 'ERROR' <<<"$out"; then
+  echo "audit-skills: a skill could not be read" >&2
+  exit 1
+fi
+scored=$(grep -c '/140)' <<<"$out" || true)
+if [ "$scored" -ne "$count" ]; then
+  echo "audit-skills: scored $scored of $count skills" >&2
+  exit 1
+fi
+exit "$status"
+'''
 
 [tasks.prepare]
 description = "Install git hooks"

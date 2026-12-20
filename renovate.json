@@ -36,6 +36,13 @@
       "matchManagers": ["mise"],
       "matchDepNames": ["hk"],
       "allowedVersions": "<=2.0.1"
+    },
+    {
+      "description": "pantheon-skill-auditor sets the skill-audit gate: own PR, reviewed by hand, because a release can change scores",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["github:pantheon-org/pantheon-skill-auditor", "pantheon-org/pantheon-skill-auditor"],
+      "groupName": null,
+      "automerge": false
     }
   ]
 }
