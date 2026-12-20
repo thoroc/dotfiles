@@ -98,7 +98,6 @@ delta = "latest"
 "cargo:git-delta" = "0.21.2"
 {{ end -}}
 {{ end -}}
-rlwrap = "latest"
 rumdl = "latest"
 {{/* Intel builds delta from source, so a toolchain is required: mise installs one when no other manager (rustup, brew, other) provides rustc */ -}}
 {{ $rustManager := dig "lang" "rust" "manager" "mise" . -}}

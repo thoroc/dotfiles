@@ -14,6 +14,7 @@ eval "$({{ .homebrew_prefix }}/bin/brew shellenv)"
 # Install what is missing only: no `brew update` (~19s) and no upgrade of outdated casks
 export HOMEBREW_NO_AUTO_UPDATE=1
 brew bundle --no-upgrade --file=/dev/stdin <<EOF
+brew "rlwrap"
 {{ if eq .tools.install.browser.brave true }}
 cask "brave-browser"
 {{ end }}

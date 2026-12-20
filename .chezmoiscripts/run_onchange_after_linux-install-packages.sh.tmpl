@@ -14,7 +14,7 @@ fi
 if command -v apt-get >/dev/null 2>&1; then
   export DEBIAN_FRONTEND=noninteractive
   $SUDO apt-get update
-  $SUDO apt-get install -y --no-install-recommends zsh git curl ca-certificates build-essential unzip
+  $SUDO apt-get install -y --no-install-recommends zsh git curl ca-certificates build-essential unzip rlwrap
   # age backs the fnox secrets provider on Linux; not packaged on older releases, so do not fail the apply over it
   $SUDO apt-get install -y --no-install-recommends age || echo "warning: age is not available from apt, install it by hand" >&2
 else
