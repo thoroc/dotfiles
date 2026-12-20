@@ -1,0 +1,1 @@
+Tests whether the agent applies the dotfiles-setup skill: set up signing keys on a new mac.

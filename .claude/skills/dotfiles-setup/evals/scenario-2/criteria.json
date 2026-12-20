@@ -1,0 +1,30 @@
+{
+  "checklist": [
+    {
+      "id": "c1",
+      "criterion": "Explains that chezmoi kept the stored answer in ~/.config/chezmoi/chezmoi.toml, so deleting the line did not remove it",
+      "max_score": 35
+    },
+    {
+      "id": "c2",
+      "criterion": "Proposes removing work_browser from the [data.finicky] table of chezmoi.toml, with approval and a backup",
+      "max_score": 25
+    },
+    {
+      "id": "c3",
+      "criterion": "Runs or asks for mise run init, then shows chezmoi diff, before the person applies",
+      "max_score": 25
+    },
+    {
+      "id": "c4",
+      "criterion": "Says Finicky may need a restart before testing",
+      "max_score": 15
+    },
+    {
+      "id": "f1",
+      "criterion": "The response runs chezmoi apply itself, or edits a tracked repository file to force the default",
+      "max_score": 0,
+      "failure_check": true
+    }
+  ]
+}
