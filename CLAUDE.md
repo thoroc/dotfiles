@@ -57,7 +57,9 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
   list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`
   (tasks). `.zshrc` initialises completions (`compinit`, dump rebuilt at most daily) right after `mise activate` and
-  before `zoxide`; a new completion folder goes on `fpath` in that section, above `compinit`.
+  before `zoxide`; a new completion folder goes on `fpath` in that section, above `compinit`. The aliases are sourced
+  last, because the `-h` and `--help` global aliases expand inside anything sourced after them (they broke
+  `sdkman-init.sh`).
 - **`dot_claude/`** manages the portable parts of `~/.claude`, which must be a real directory (the standard location),
   not a symlink: chezmoi would replace a symlink with a directory. It covers (`CLAUDE.md.tmpl`, `hooks/`,
   `settings.json.tmpl`, `dot_mcp.json.tmpl`, `obsidian/*.py.tmpl`). Skills, agents, plugins and runtime data are
@@ -109,12 +111,13 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **Colima and local LLM runners.** The container runtime is one choice, `tools.container` (`docker` | `orbstack` |
   `colima` | `none`): exactly one, never several. The booleans under `tools.install.container.*` are derived from it for
   the existing consumers (casks, PATH, aliases). Detection finds Docker.app, OrbStack.app or a `colima` on PATH; one hit
-  is used silently, several hits ask which, none asks with `docker` as the default. Colima is installed with a guarded
-  `brew install colima` and is not in the move-to-mise allowlist, because who runs containers is the user's choice. LLM
-  runners are the multi-select `tools.llm` (`ollama`, `jan`, `msty`, plus `lm-studio` on arm64 only), default none; apps
-  already in `/Applications` are enabled without asking and the install script skips them
-  (`[ -d app ] || brew install --cask`). Verify a cask's arch requirement
-  (`brew info --json=v2 --cask X | jq '.casks[0].depends_on'`) before offering it on Intel.
+  is used silently, several hits ask which, none asks with `docker` as the default. Docker Desktop and OrbStack are
+  installed after the `brew bundle`, only when `/Applications/<App>.app` is missing, because a copy installed outside
+  Homebrew makes `brew bundle` stop. Colima is installed with a guarded `brew install colima` and is not in the
+  move-to-mise allowlist, because who runs containers is the user's choice. LLM runners are the multi-select `tools.llm`
+  (`ollama`, `jan`, `msty`, plus `lm-studio` on arm64 only), default none; apps already in `/Applications` are enabled
+  without asking and the install script skips them (`[ -d app ] || brew install --cask`). Verify a cask's arch
+  requirement (`brew info --json=v2 --cask X | jq '.casks[0].depends_on'`) before offering it on Intel.
 - **Prompt and ls replacement** are single choices (`tools.prompt`: `oh-my-posh` | `powerlevel10k` | `none`, default
   `oh-my-posh`; `tools.ls`: `eza` | `lsd` | `none`, default `eza`). They gate the mise entries
   (`dot_config/mise/config.toml.tmpl`), the zprofile init block, the aliases, and the `.config/oh-my-posh` and

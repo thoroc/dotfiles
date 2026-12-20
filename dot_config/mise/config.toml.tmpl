@@ -16,7 +16,6 @@
 "github:mike-engel/jwt-cli" = "latest"
 "github:minamijoyo/hcledit" = "latest"
 "github:orhun/git-cliff" = "latest"
-"github:TylerBrock/saw" = "latest"
 {{/* npm: tools need a Node on PATH (any manager); skip them all when NodeJS is disabled */ -}}
 {{ if ne (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
 "npm:@dotenvx/dotenvx" = "latest"
@@ -98,7 +97,6 @@ delta = "latest"
 "cargo:git-delta" = "0.21.2"
 {{ end -}}
 {{ end -}}
-rlwrap = "latest"
 rumdl = "latest"
 {{/* Intel builds delta from source, so a toolchain is required: mise installs one when no other manager (rustup, brew, other) provides rustc */ -}}
 {{ $rustManager := dig "lang" "rust" "manager" "mise" . -}}

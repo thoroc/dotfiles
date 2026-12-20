@@ -14,6 +14,7 @@ eval "$({{ .homebrew_prefix }}/bin/brew shellenv)"
 # Install what is missing only: no `brew update` (~19s) and no upgrade of outdated casks
 export HOMEBREW_NO_AUTO_UPDATE=1
 brew bundle --no-upgrade --file=/dev/stdin <<EOF
+brew "rlwrap"
 {{ if eq .tools.install.browser.brave true }}
 cask "brave-browser"
 {{ end }}
@@ -32,12 +33,8 @@ brew "powerlevel10k"{{ end }}
 {{ if eq .lang.java.jenv true }}
 brew "jenv"
 {{ end }}
-{{ if eq .tools.install.container.docker true }}
-cask "docker"
-{{ end }}
-{{ if eq .tools.install.container.orbstack true }}
-cask "orbstack"
-{{ end }}
+
+
 {{ if and (hasKey .tools "terminal") (ne .tools.terminal "terminal") }}
 cask {{ .tools.terminal | quote }}
 {{ end }}
@@ -51,6 +48,16 @@ brew "openjdk@8"
 {{ . }}{{ end }}
 EOF
 
+{{ if or .tools.install.container.docker .tools.install.container.orbstack -}}
+# Container app: only install when it is not already in /Applications (Docker Desktop and OrbStack may come from
+# outside Homebrew, and brew bundle stops on an app it did not install)
+{{ end -}}
+{{ if eq .tools.install.container.docker true -}}
+[ -d /Applications/Docker.app ] || brew install --cask docker
+{{ end -}}
+{{ if eq .tools.install.container.orbstack true -}}
+[ -d /Applications/OrbStack.app ] || brew install --cask orbstack
+{{ end -}}
 # Container runtime without a cask: only install when missing
 {{ if dig "tools" "install" "container" "colima" false . -}}
 command -v colima >/dev/null 2>&1 || brew install colima
