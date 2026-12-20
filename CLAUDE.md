@@ -179,7 +179,10 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   rendered file and script is byte-identical to before, so existing machines see no change and the install script does
   not re-run; keep it that way (trimmed template blocks). The `shell` group also adds atuin, the safe-chain hook (when
   installed) and the Homebrew zsh plugins to `.zshrc`. A tool belongs to one group only, and never to the base mise
-  config or the install script as well. Language-specific dev tools (one programming language) are left to projects.
+  config or the install script as well. A `mise` entry renders as `"<name>" = "latest"`; `name@version` pins it (the
+  last `@` that does not start an npm scope), for a package whose versions mise cannot list, such as
+  `aqua:1password/cli`. Renovate does not read `tool-groups.yaml`, so bump such a pin by hand. Language-specific dev
+  tools (one programming language) are left to projects.
 - **delta** is gated by `tools.enable.delta` (default true, read with `dig "tools" "enable" "delta" true .`). It gates
   the mise entries, the Rust toolchain that only exists to compile it on Intel, and the `[pager]`, `[interactive]` and
   `[delta]` sections of the gitconfig. On Intel, delta is compiled by mise (`"cargo:git-delta"`, pinned to a version so
