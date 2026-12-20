@@ -38,10 +38,10 @@ logseq = false
 # email = "john.doe@example.com"
 
 # Git identities. Repositories under gitlab_projects_dir (prompted, relative to home) use the work identity; those under
-# Projects/<gh_projects_dir> use the GitHub include, which can sign with its own key (absolute path).
+# Projects/<gh_projects_dir> use the GitHub include. signing_key (absolute path) is the key for both the base and GitHub.
 # gitlab_projects_dir = "Projects/gitlab"   # top-level key: move it above the first [table] in this file
 # [user.github]
-# signing_key = "/Users/john.doe/.ssh/id_ed25519_github.pub"   # default: ~/.ssh/id_ed25519.pub
+# signing_key = "/Users/john.doe/.ssh/id_ed25519_github.pub"   # base and GitHub key; default: ~/.ssh/id_ed25519.pub
 
 # Pick the identities by remote URL instead of by folder (git 2.36 or later), so a clone works wherever it lives.
 # Patterns are git hasconfig globs; list the ssh and https forms you use.

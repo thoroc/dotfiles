@@ -45,7 +45,7 @@ up to date. That file holds the answers and private values (work identity, git r
 2. Put your SSH keys in `~/.ssh` before applying, because commits are signed with them from the first one. Copy the key
    pairs from the old Mac (`chmod 600` on each private key), or create a new pair with `ssh-keygen -t ed25519` and add
    the public key to GitHub as both an authentication key and a signing key. The personal and GitHub identities sign
-   with `~/.ssh/id_ed25519.pub` (`user.github.signing_key` changes the GitHub one), the work identity with
+   with `~/.ssh/id_ed25519.pub` (`user.github.signing_key` changes both), the work identity with
    `~/.ssh/id_ed25519_gitlab.pub`.
 
 3. Clone the repo. HTTPS works before your key is on GitHub; switch the remote to SSH afterwards if you will push:
