@@ -89,8 +89,8 @@ GOOD: [finicky] extra_work_hosts = ["intranet.acme-corp.example"] in ~/.config/c
 which the person can say.
 
 ```text
-BAD:  ls ~/.ssh && cat ~/.ssh/id_ed25519_github.pub
-GOOD: "Do you have ~/.ssh/id_ed25519_github and id_ed25519_gitlab? If not, here is the ssh-keygen command."
+BAD:  ls ~/.ssh && cat ~/.ssh/id_ed25519.pub
+GOOD: "With the fixed pair, git signs with ~/.ssh/id_ed25519.pub and ~/.ssh/id_ed25519_gitlab.pub. Do both exist?"
 ```
 
 **Consequence:** a key or token ends up in the conversation and its logs.
