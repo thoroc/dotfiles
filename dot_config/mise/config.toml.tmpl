@@ -131,7 +131,12 @@ zoxide = "latest"
 {{ range $g := (dig "tools" "groups" (list) .) -}}
 {{ range (dig $g "mise" (list) $.toolGroups) -}}
 {{ if or $node (not (hasPrefix "npm:" .)) -}}
+{{/* An entry may pin a version as name@version (the last @ that does not start an npm scope); otherwise latest */ -}}
+{{ if regexMatch "^.*[^:/@]@[^@/]+$" . -}}
+{{ regexReplaceAll "^(.*[^:/@])@[^@/]+$" . "${1}" | quote }} = {{ regexReplaceAll "^.*[^:/@]@([^@/]+)$" . "${1}" | quote }}
+{{ else -}}
 {{ . | quote }} = "latest"
+{{ end -}}
 {{ end -}}
 {{ end -}}
 {{ end }}

@@ -28,7 +28,7 @@ toolGroups:
     mise: ["lazydocker"]
     brew: ["docker-buildx", "docker-credential-helper"]
   security:
-    mise: ["aqua:1password/cli", "betterleaks", "cosign", "github:remko/age-plugin-se", "kingfisher", "npm:sfw", "slsa-verifier"]
+    mise: ["aqua:1password/cli@2.44.0", "betterleaks", "cosign", "github:remko/age-plugin-se", "kingfisher", "npm:sfw", "slsa-verifier"]
     brew: ["gnupg"]
   dev:
     mise: ["aube", "github:icampana/dsearch", "pkl"]
