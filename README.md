@@ -95,11 +95,16 @@ up to date. That file holds the answers and private values (work identity, git r
 
    If it stops at `mise install` (a GitHub rate limit, for example), run it again: that step re-runs until it succeeds.
 
-8. Open a new terminal and apply once more. The Obsidian environment (when Obsidian is enabled) needs `uv` from mise and
-   runs before mise is installed, so it is set up on this second apply:
+8. Open a new terminal, so the tools mise installed are on `PATH`, and apply once more:
 
    ```sh
    cd ~/.dotfiles && mise trust && mise run apply
+   ```
+
+   With Obsidian enabled, build the Python environment its MCP server and hooks use, once (`uv` comes from mise):
+
+   ```sh
+   uv venv ~/.claude/venvs/memory && uv pip install --python ~/.claude/venvs/memory/bin/python mcp numpy sqlite-vec model2vec
    ```
 
 9. If you will commit to this repo, install the git hooks with `mise run prepare`.
