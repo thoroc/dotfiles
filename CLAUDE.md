@@ -224,6 +224,11 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **`.chezmoiignore`** excludes repo-only files (README, `CLAUDE.md`, `hk.pkl`, `mise.toml`, `.prettierrc`,
   `.rumdl.toml`, `.vscode`, `Brewfile`, `renovate.json`, `docs/`) from being applied to `$HOME`. Add new repo-only files
   there, or chezmoi will copy them into `$HOME`.
+- **Repo skills** live in `.claude/skills/` (never applied: chezmoi skips source entries that start with `.`).
+  `migrate-tool` brings a locally configured tool into the repo. `dotfiles-setup` walks a person through the private
+  values (init-defaults, SSH keys and git servers, fnox, Finicky), writes only to `init-defaults.toml` after approval,
+  and never reads `~/.ssh`, `~/.config/fnox` or `~/.config/op`. When a change adds or renames a private key, update its
+  chapter in `.claude/skills/dotfiles-setup/references/`.
 
 ## Conventions
 
