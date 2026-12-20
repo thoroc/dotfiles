@@ -1,8 +1,6 @@
 ---
 name: migrate-tool
-description:
-  Move a tool that is configured locally on this machine into the dotfiles repo (chezmoi source), with a per-platform
-  install path. Use when asked to "add", "migrate", "manage" or "bring <tool> into the dotfiles".
+description: 'Move a tool that is configured locally on this machine into the dotfiles repo (chezmoi source), with a per-platform install path. Use when asked to "add", "migrate", "manage" or "bring <tool> into the dotfiles".'
 ---
 
 <!-- DOCTOC SKIP -->

@@ -1,10 +1,6 @@
 ---
 name: dotfiles-setup
-description:
-  "Guide a person through the private setup of this dotfiles repo, one question at a time, in the README New Mac order:
-  init-defaults.toml, SSH keys and git servers, the fnox backend, and Finicky work, personal and tooling browsers. Use
-  for 'set up the dotfiles', 'set up this Mac', 'fill in init-defaults', 'configure Finicky browsers' or 'add a git
-  server' in this repository. Not for adding a tool to the repo (migrate-tool) or general chezmoi questions."
+description: "Guide a person through the private setup of this dotfiles repo, one question at a time, in the README New Mac order: init-defaults.toml, SSH keys and git servers, the fnox backend, and Finicky work, personal and tooling browsers. Use for 'set up the dotfiles', 'set up this Mac', 'fill in init-defaults', 'configure Finicky browsers' or 'add a git server' in this repository. Not for adding a tool to the repo (migrate-tool) or general chezmoi questions."
 ---
 
 <!-- DOCTOC SKIP -->
