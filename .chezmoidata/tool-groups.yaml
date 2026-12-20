@@ -33,5 +33,5 @@ toolGroups:
     mise: ["aube", "github:icampana/dsearch", "pkl"]
     brew: ["just"]
   work:
-    mise: ["glab", "okta-aws-cli", "pipx:mcp-atlassian"]
+    mise: ["glab", "okta-aws-cli", "pipx:mcp-atlassian", "github:pantheon-org/pantheon-journal"]
     cask: ["oktadeveloper/tap/okta", "slack", "soapui", "zoom"]
