@@ -9,6 +9,7 @@
 - [Claude Code config](#claude-code-config)
 - [Day-to-day](#day-to-day)
 - [GitHub tokens](#github-tokens)
+  - [Rate-limit token (optional)](#rate-limit-token-optional)
   - [How it works](#how-it-works)
   - [Set up an account](#set-up-an-account)
 
@@ -239,6 +240,37 @@ can be stored for rate limits; it is exported only as `HOMEBREW_GITHUB_API_TOKEN
 `GITHUB_TOKEN`. `gh` instead gets a short-lived (1 hour) GitHub App installation token from a
 [fnox `github-app` lease](https://github.com/jdx/fnox/blob/main/docs/leases/github-app.md), set as `GH_TOKEN` for one
 command only.
+
+### Rate-limit token (optional)
+
+mise and Homebrew download from GitHub without a token, but anonymous requests have a low hourly limit that a fresh
+machine or a large `mise install` can reach. A classic token with no scopes lifts that limit and can only read public
+data.
+
+1. On GitHub: profile picture > **Settings** > **Developer settings** > **Personal access tokens** > **Tokens
+   (classic)** > **Generate new token** > **Generate new token (classic)**. Fill in a **Note** (for example
+   `<machine> rate limit`), pick an **Expiration**, leave every scope unticked, and click **Generate token**. Save the
+   token in your password manager.
+
+2. On macOS, store it in the keychain item fnox reads (service `fnox`, account `GITHUB_TOKEN`). Run this in a terminal
+   window you can type into, and paste the token at the `password data for new item:` prompt (nothing is shown; `-U`
+   replaces an existing item):
+
+   ```sh
+   security add-generic-password -U -s fnox -a GITHUB_TOKEN -w
+   ```
+
+   On Linux, put the token in a file and encrypt it as in step 4 of [Set up an account](#set-up-an-account) (the age
+   command, with that file instead of the `.pem`), then set the printed ciphertext as `secrets.github_token_age` in
+   `~/.config/chezmoi/init-defaults.toml` and run `mise run init && mise run apply`.
+
+3. Open a new shell. fnox reports `+2 MISE_GITHUB_TOKEN, HOMEBREW_GITHUB_API_TOKEN`, and this prints `set`:
+
+   ```sh
+   echo ${MISE_GITHUB_TOKEN:+set}
+   ```
+
+When the token expires, generate a new one and repeat step 2.
 
 ### How it works
 
