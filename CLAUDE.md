@@ -81,7 +81,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `git.work_remote_patterns` and `git.github_remote_patterns` (git 2.36 or later; older git ignores the condition
   silently). The base `[user]` and `.gitconfig_github` both sign with `user.github.signing_key` (default
   `~/.ssh/id_ed25519.pub`). Real remote patterns belong in `init-defaults.toml`; the repo defaults are placeholders
-  (`acme`).
+  (`acme`). **Git servers** (`git.servers`, a list of tables, defaults file only) replace that fixed pair: each server
+  has a stub `dot_config/gitconfig/servers/<name>.gitconfig.tmpl` that calls `.chezmoitemplates/gitconfig-server`, which
+  writes `~/.config/gitconfig/servers/<name>.gitconfig` signing with `~/.ssh/id_ed25519_<name>.pub` (or `signing_key`).
+  The base `[user]` takes `git.default`'s identity and key, and the includes follow list order, so the last matching
+  server wins. `.chezmoi.toml.tmpl` validates the list (names, a stub per server, identity, key path, quotes) and writes
+  each entry by hand as `[[data.git.servers]]`, because `toJson` cannot write a list of tables. `.chezmoiignore` applies
+  only the listed stubs. Without the list every file renders exactly as before; keep that, and check it by rendering
+  `origin/main` and the branch with the same answers. Stub names are public: only add one for a server whose name may
+  appear in this repository.
 - **Already-installed apps are not asked about.** For the container runtime and LLM runners the template uses a stored
   or defaults-file answer first, then treats an existing `/Applications/<App>.app` as yes, and only then prompts
   (`promptChoice`/`promptMultichoice`, not `...Once`, because the answer is derived). Reuse that pattern for other app

@@ -50,6 +50,26 @@ logseq = false
 # work_remote_patterns = ["git@gitlab.com:acme/**", "https://gitlab.com/acme/**"]
 # github_remote_patterns = ["git@github.com:john.doe/**", "https://github.com/john.doe/**"]
 
+# Or list your git servers: each gets its own include file and key, and the lists above are not used. A server needs a
+# one-line stub, dot_config/gitconfig/servers/<name>.gitconfig.tmpl (github and gitlab exist; copy one and change the
+# name). Its key is ~/.ssh/id_ed25519_<name>.pub unless signing_key is set. identity "github" or "work" (default)
+# chooses the name and email, which user_name and user_email override. With match = "remote" the server's
+# remote_patterns are used, with "gitdir" its dirs (relative to home). A repository matching two servers gets the
+# later one; one matching none gets the default server (the first listed unless set). To turn a stored list off, set
+# servers = [] (deleting the lines keeps the stored list).
+# [git]
+# match = "remote"
+# default = "github"
+# [[git.servers]]
+# name = "github"
+# identity = "github"
+# remote_patterns = ["git@github.com:john.doe/**", "https://github.com/john.doe/**"]
+# dirs = ["Projects/github"]
+# [[git.servers]]
+# name = "gitlab"
+# remote_patterns = ["git@gitlab.com:acme/**", "https://gitlab.com/acme/**"]
+# dirs = ["Projects/gitlab"]
+
 # Finicky (when "finicky" is in tools.apps): values for ~/.config/finicky/config.local.ts, which the repo renders
 # [finicky]
 # atlassian_canonical = "your-canonical-subdomain"
