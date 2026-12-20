@@ -1,0 +1,1 @@
+Tests whether the agent applies the migrate-tool skill to wire shell init and validation without breaking other files or platforms.

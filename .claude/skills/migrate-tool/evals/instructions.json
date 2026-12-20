@@ -1,0 +1,70 @@
+{
+  "instructions": [
+    {
+      "id": "i1",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Detect how the tool is installed (type -a, mise ls, brew list, /Applications, apt) and look for duplicate or stale binaries before choosing an install path."
+    },
+    {
+      "id": "i2",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Triage the config into config, state, secrets, private values and self-rewriting files; only config is copied."
+    },
+    {
+      "id": "i3",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never commit a secret or a private value (hosts, organisation ids, profile names), including inside comments; secrets go to fnox, private values to init-defaults.toml through a template."
+    },
+    {
+      "id": "i4",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Never add an install for something already provided another way; prefer mise prebuilt binaries, then Homebrew, then apt, then the tool's installer guarded with command -v."
+    },
+    {
+      "id": "i5",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "An optional tool gets a toggle whose default keeps the old behaviour, read with dig, documented in init-defaults.example.toml."
+    },
+    {
+      "id": "i6",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never fail or warnf in a target template; warn and fall back there, and put validation that must stop in .chezmoi.toml.tmpl."
+    },
+    {
+      "id": "i7",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never use promptMultichoiceOnce for a list; check for a stored list with dig and kindIs before calling promptMultichoice."
+    },
+    {
+      "id": "i8",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never source a tool's init after the aliases in .zshrc; tool init goes above them."
+    },
+    {
+      "id": "i9",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never use .homebrew_prefix outside a darwin guard."
+    },
+    {
+      "id": "i10",
+      "type": "anti-pattern",
+      "why_given": "new knowledge",
+      "content": "Never let brew bundle install an app that may already exist outside Homebrew; install it after the bundle, guarded by the app folder."
+    },
+    {
+      "id": "i11",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "Verify by rendering origin/main and the branch with the same answers: only intended files change, nothing changes with the toggle off."
+    }
+  ]
+}
