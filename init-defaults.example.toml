@@ -81,7 +81,18 @@ logseq = false
 # intranet_host = "intranet.your-domain.com"
 # refined_site_domain = "your-workspace.refined.site"
 # gitlab_pages_host = "your-group.gitlab.io"
-# chrome_work_profile = "your-chrome-profile-name"
+# chrome_work_profile = "your-chrome-profile-name"   # profile Microsoft sign-in opens in, on the tooling browser
+# Browser roles: brave, chrome, edge, firefox, opera, safari or vivaldi. Profiles work on Chromium browsers only
+# (brave, chrome, edge, vivaldi). Work sites go to work_browser, everything else to personal_browser; tooling_browser
+# takes the LLM provider, GitLab Pages and local HTML files.
+# work_browser = "firefox"
+# work_profile = ""
+# personal_browser = "brave"
+# personal_profile = ""
+# tooling_browser = "chrome"
+# tooling_profile = ""
+# extra_work_hosts = ["your-work-tool.example.com"]   # these hosts and their subdomains open in work_browser
+# warn = true                                         # false hides the init warning about unset values above
 
 # Languages: detected when already installed. Only the Homebrew-to-mise offer needs an answer.
 # [lang.golang]
