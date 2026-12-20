@@ -66,7 +66,7 @@ fzf = "latest"
 go = "latest"
 {{ end -}}
 {{ if eq (dig "lang" "java" "manager" "mise" .) "mise" -}}
-java = "openjdk-11"
+java = "temurin-11"
 {{ end -}}
 jq = "latest"
 {{ if eq (dig "tools" "ls" "eza" .) "lsd" -}}
