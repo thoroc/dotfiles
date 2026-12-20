@@ -58,10 +58,13 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **`dot_config/`** holds tool configs: `zsh` (aliases, functions, profile, env, rc), `gitconfig` (main plus
   github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
   list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`
-  (tasks). `.zshrc` initialises completions (`compinit`, dump rebuilt at most daily) right after `mise activate` and
-  before `zoxide`; a new completion folder goes on `fpath` in that section, above `compinit`. The aliases are sourced
-  last, because the `-h` and `--help` global aliases expand inside anything sourced after them (they broke
-  `sdkman-init.sh`).
+  (tasks). `.common.zsh` (sourced by `.zshenv` and `.zshrc`) starts with `typeset -gU path manpath`, puts Homebrew's
+  `bin` and `sbin` on PATH explicitly (shells that skip `.zprofile` and `.zshrc` have no other route), then the GNU
+  `gnubin` folders with a `(N)` glob qualifier, so a Mac with no GNU formulae does not abort the file. Keg-only formulae
+  are not put on PATH; the brew Java block adds `openjdk@11` explicitly. `.zshrc` initialises completions (`compinit`,
+  dump rebuilt at most daily) right after `mise activate` and before `zoxide`; a new completion folder goes on `fpath`
+  in that section, above `compinit`. The aliases are sourced last, because the `-h` and `--help` global aliases expand
+  inside anything sourced after them (they broke `sdkman-init.sh`).
 - **`dot_claude/`** manages the portable parts of `~/.claude`, which must be a real directory (the standard location),
   not a symlink: chezmoi would replace a symlink with a directory. It covers (`CLAUDE.md.tmpl`, `hooks/`,
   `settings.json.tmpl`, `dot_mcp.json.tmpl`, `obsidian/*.py.tmpl`). Skills, agents, plugins and runtime data are

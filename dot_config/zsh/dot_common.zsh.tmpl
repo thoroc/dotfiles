@@ -1,7 +1,10 @@
 # ---------------------------------------------------------------------------------------------------------------------
 # Environment shared by .zshenv (every shell) and .zshrc (interactive shells, after /etc/zprofile's path_helper has
-# reordered PATH on macOS). Idempotent: PATH is deduplicated at the end of .zshrc.
+# reordered PATH on macOS). Idempotent: path and manpath keep only the first copy of each entry in every zsh, including
+# non-interactive ones (zsh -c from GUI apps, git hooks), which never read .zshrc. -g keeps them global when this file is
+# sourced from inside a function.
 # ---------------------------------------------------------------------------------------------------------------------
+typeset -gU path PATH manpath MANPATH
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Locale
@@ -65,7 +68,13 @@ export HOMEBREW_AUTO_UPDATE_SECS="86400"
 BREW_BIN="{{ .homebrew_prefix }}/bin/brew"
 if [ -x "${BREW_BIN}" ]; then
     export BREW_PREFIX="$("${BREW_BIN}" --prefix)"
+    # Shells that skip .zprofile and .zshrc get Homebrew only from here: /etc/paths has no /opt/homebrew/bin
+    export PATH="${BREW_PREFIX}/bin:${BREW_PREFIX}/sbin:$PATH"
     export PATH="${BREW_PREFIX}/opt/curl/bin:$PATH"
+{{- if eq (dig "lang" "java" "manager" (ternary "brew" "none" .lang.java.enabled) .) "brew" }}
+    # brew Java (openjdk@11) is keg-only, so it is not in ${BREW_PREFIX}/bin
+    export PATH="${BREW_PREFIX}/opt/openjdk@11/bin:$PATH"
+{{- end }}
 fi
 {{- end }}
 
@@ -84,10 +93,11 @@ export PATH="$HOME/.orbstack/bin:$PATH"
 {{- end }}
 {{- if eq .chezmoi.os "darwin" }}
 if [ -x "${BREW_BIN}" ]; then
-    for bindir in "${BREW_PREFIX}/opt/"*"/libexec/gnubin"; do export PATH=$bindir:$PATH; done
-    for bindir in "${BREW_PREFIX}/opt/"*"/bin"; do export PATH=$bindir:$PATH; done
-    for mandir in "${BREW_PREFIX}/opt/"*"/libexec/gnuman"; do export MANPATH=$mandir:$MANPATH; done
-    for mandir in "${BREW_PREFIX}/opt/"*"/share/man/man1"; do export MANPATH=$mandir:$MANPATH; done
+    # GNU tools ahead of the BSD ones. (N): no match is not an error (a new Mac has no GNU formulae).
+    # Keg-only formulae are deliberately not put on PATH; add one explicitly when a tool needs it.
+    for bindir in "${BREW_PREFIX}/opt/"*"/libexec/gnubin"(N); do export PATH=$bindir:$PATH; done
+    for mandir in "${BREW_PREFIX}/opt/"*"/libexec/gnuman"(N); do export MANPATH=$mandir:$MANPATH; done
+    for mandir in "${BREW_PREFIX}/opt/"*"/share/man/man1"(N); do export MANPATH=$mandir:$MANPATH; done
 fi
 {{- end }}
 

@@ -41,8 +41,10 @@ macOS ships `/etc/zprofile`, which runs `/usr/libexec/path_helper`. It rebuilds 
 that `.zshenv` put at the front of `PATH` (Homebrew, the GNU tools, `~/.local/bin`) end up behind `/usr/bin` and `/bin`.
 
 That is why this repo sources the shared environment twice: once from `.zshenv` (so scripts get it) and again from
-`.zshrc` (so interactive shells get the right order after `path_helper`). `.zshrc` ends with `typeset -U PATH`, which
-drops the duplicates the second pass creates.
+`.zshrc` (so interactive shells get the right order after `path_helper`). `.common.zsh` starts with
+`typeset -gU path manpath`, so every zsh keeps only the first copy of each entry, including the second pass and
+non-interactive shells. It puts Homebrew's `bin` and `sbin` and the GNU tools (`gnubin`) on `PATH`, but not keg-only
+formulae: add one explicitly when a tool needs it.
 
 ## How this repo lays the files out
 
