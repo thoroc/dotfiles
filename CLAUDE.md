@@ -189,9 +189,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `~/.config/finicky/finicky.ts`; bun is only for its tests and the `update` script). It is applied only when `finicky`
   is in `tools.apps`. Work-specific values (Atlassian site, SharePoint tenant, hosts, the Chrome work profile) must
   never be committed: they come from the `[finicky]` table of `init-defaults.toml`, which `.chezmoi.toml.tmpl` copies
-  into `[data.finicky]` and `config.local.ts.tmpl` renders, with placeholders when missing. Test fixtures use example
-  values only. Run its tests from a rendered copy (`bun test`). `dot_config/atuin/private_config.toml` holds only
-  atuin's non-default settings and is applied with the `shell` tool group, which installs atuin.
+  into `[data.finicky]` and `config.local.ts.tmpl` renders, with placeholders when missing. Handlers never name a
+  browser: they use the roles `WORK_BROWSER`, `PERSONAL_BROWSER` (the fallback) and `TOOLING_BROWSER` that
+  `config.local.ts.tmpl` renders from `[finicky]` `*_browser` / `*_profile`, with names and bundle ids from
+  `.chezmoidata/finicky-browsers.yaml` (profiles only on Chromium browsers; a bad value warns and falls back, never
+  `fail`, which would stop the whole apply). `extra_work_hosts` feeds the last handler. The init-time warning about
+  unset host values lives in `.chezmoi.toml.tmpl`, because `warnf` in a target template prints on every status, diff and
+  apply. Test fixtures use example values only. Run its tests and Biome (the version in its `package.json`) from a
+  rendered copy (`bun test`). `dot_config/atuin/private_config.toml` holds only atuin's non-default settings and is
+  applied with the `shell` tool group, which installs atuin.
 - **Linux** is supported with mise for CLIs and apt for system basics (no Homebrew).
   `.chezmoiscripts/run_onchange_after_linux-install-packages` (an `after_` script, because `mise install` needs the
   written mise config) installs zsh, git, curl, build tools and age with apt, bootstraps mise with `mise.run`, then runs

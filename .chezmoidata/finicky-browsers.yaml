@@ -1,0 +1,11 @@
+# Browsers that the Finicky roles in init-defaults.toml can name ([finicky] work_browser, personal_browser,
+# tooling_browser), with their bundle ids. chromium: Finicky 4 passes a *_profile only to Chromium browsers; on the
+# others it ignores the profile, so dot_config/finicky/config.local.ts.tmpl warns and leaves it out.
+finickyBrowsers:
+  brave: { bundleId: com.brave.Browser, chromium: true }
+  chrome: { bundleId: com.google.Chrome, chromium: true }
+  edge: { bundleId: com.microsoft.edgemac, chromium: true }
+  firefox: { bundleId: org.mozilla.firefox, chromium: false }
+  opera: { bundleId: com.operasoftware.Opera, chromium: false }
+  safari: { bundleId: com.apple.Safari, chromium: false }
+  vivaldi: { bundleId: com.vivaldi.Vivaldi, chromium: true }

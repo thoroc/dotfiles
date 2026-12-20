@@ -1,7 +1,9 @@
 import type { FinickyConfig } from "/Applications/Finicky.app/Contents/Resources/finicky.d.ts";
+import { PERSONAL_BROWSER } from "./config.ts";
 import {
 	anthropicHandler,
 	awsHandler,
+	extraWorkHandler,
 	gitlabHandler,
 	gitlabPagesHandler,
 	internalHandler,
@@ -20,7 +22,6 @@ import {
 	sonarcloudHandler,
 	workHandler,
 } from "./handlers/index.ts";
-import { BRAVE_APP } from "./processes-info.ts";
 import {
 	atlassianUrlRewrite,
 	azureEmailSafelinkRewrite,
@@ -28,7 +29,7 @@ import {
 } from "./rewrite/index.ts";
 
 export default {
-	defaultBrowser: BRAVE_APP.bundleId,
+	defaultBrowser: PERSONAL_BROWSER,
 	options: {
 		// Check for updates. Default: true
 		checkForUpdates: true,
@@ -61,6 +62,8 @@ export default {
 		slackHandler,
 		snykHandler,
 		servicenowHandler,
+		// last: the private extra work hosts, after every specific handler
+		extraWorkHandler,
 	],
 } satisfies FinickyConfig;
 

@@ -384,6 +384,18 @@ dirs = {{ dig "dirs" (list) . | toJson }}
 {{ $k }} = {{ $v | toJson }}
 {{- end }}
 {{- end }}
+{{- /* With Finicky chosen, say once per init which private host values are still placeholders (keys only, never
+       values). [finicky] warn = false silences it. Not in config.local.ts.tmpl: warnf there would print on every
+       status, diff and apply. */}}
+{{- if and (has "finicky" $apps) (dig "finicky" "warn" true $d) }}
+{{-   $missing := list }}
+{{-   range (list "atlassian_canonical" "atlassian_redirect_subdomains" "sharepoint_tenant" "opsgenie_host" "gitlab_org_path" "internal_aws_domain" "intranet_host" "refined_site_domain" "gitlab_pages_host" "chrome_work_profile") }}
+{{-     if not (dig "finicky" . nil $d) }}{{ $missing = append $missing . }}{{ end }}
+{{-   end }}
+{{-   if $missing }}
+{{-     warnf "finicky: these [finicky] values are unset in init-defaults.toml, so their handlers use placeholders: %s (set [finicky] warn = false to hide this)" ($missing | join ", ") }}
+{{-   end }}
+{{- end }}
 
 [data.tools]
 # one of "oh-my-posh", "powerlevel10k" or "none"

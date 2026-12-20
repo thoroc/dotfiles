@@ -7,6 +7,7 @@
 - [Setup](#setup)
 - [What gets applied](#what-gets-applied)
 - [Claude Code config](#claude-code-config)
+- [Finicky](#finicky)
 - [Day-to-day](#day-to-day)
 - [GitHub tokens](#github-tokens)
   - [Rate-limit token (optional)](#rate-limit-token-optional)
@@ -215,6 +216,33 @@ Not managed (see `.chezmoiignore`): skills, agents, plugins, and all runtime or 
 `history.jsonl`, `cache/`, `sessions/`, `venvs/`, the Obsidian vector database, and so on). No secrets live in these
 files; keep tokens in `fnox`. Changes are committed manually, with no auto-commit or auto-push hooks. Preview with
 `mise run plan` before applying.
+
+## Finicky
+
+With `finicky` in `tools.apps`, the repo installs [Finicky](https://github.com/johnste/finicky) and renders its config
+in `~/.config/finicky`. Finicky opens each link in the browser its rules choose. Three browser roles decide where:
+
+| Role               | Default | Gets                                                                                                      |
+| ------------------ | ------- | --------------------------------------------------------------------------------------------------------- |
+| `work_browser`     | Firefox | Work sites the handlers know (AWS, Jira, GitLab, Snyk, SonarCloud and others) and your `extra_work_hosts` |
+| `personal_browser` | Brave   | Every link no rule matches                                                                                |
+| `tooling_browser`  | Chrome  | The LLM provider, GitLab Pages, local HTML files, and Microsoft sign-in (in `chrome_work_profile`)        |
+
+Your work sites, hosts and profile names are private, so they are not in this repository. Set them in the `[finicky]`
+table of `~/.config/chezmoi/init-defaults.toml` (all keys are listed in `init-defaults.example.toml`):
+
+- Browser names: `brave`, `chrome`, `edge`, `firefox`, `opera`, `safari` or `vivaldi`. A `*_profile` only works on the
+  Chromium ones (Brave, Chrome, Edge, Vivaldi). A wrong name or an unusable profile prints a warning, and the role's
+  default is used.
+- `personal_browser` is separate from `tools.browser`, which only chooses the browser pinned in the Dock.
+- While a host value is unset, `chezmoi init` names it in a warning and its handler uses a placeholder. `warn = false`
+  hides the warning.
+- After changing the file, run `mise run init`, then `mise run apply`. chezmoi keeps the answers it stored, so deleting
+  a key from `init-defaults.toml` does not remove it: delete it from the `[data.finicky]` table of
+  `~/.config/chezmoi/chezmoi.toml` too. On another machine that already uses this repo, new keys take effect only after
+  `mise run init`.
+- Start Finicky once and allow it to be set as the default browser. If a change does not take effect, quit Finicky and
+  start it again.
 
 ## Day-to-day
 
