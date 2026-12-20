@@ -231,7 +231,11 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   `migrate-tool` brings a locally configured tool into the repo. `dotfiles-setup` walks a person through the private
   values (init-defaults, SSH keys and git servers, fnox, Finicky), writes only to `init-defaults.toml` after approval,
   and never reads `~/.ssh`, `~/.config/fnox` or `~/.config/op`. When a change adds or renames a private key, update its
-  chapter in `.claude/skills/dotfiles-setup/references/`.
+  chapter in `.claude/skills/dotfiles-setup/references/`. Each skill keeps a one-line `description` (the `format-skills`
+  hook formats `SKILL.md` with `--prose-wrap preserve` so it stays one line) and an `evals/` folder
+  (`instructions.json`, `summary.json`, three scenarios), which the `skill-audit` check scores but never runs. When a
+  skill's rules change, update its `instructions.json`, the scenarios that test them, and `summary.json`, then run
+  `mise run audit-skills`; the check fails below B and is required on `main`.
 
 ## Conventions
 
