@@ -4,15 +4,32 @@
 # `[data]` table written to ~/.config/chezmoi/chezmoi.toml. Anything set here is used instead of prompting, and wins over
 # an answer already stored in the generated config. Keys left out keep their stored answer or are prompted. Set
 # CHEZMOI_INIT_DEFAULTS to read a different file.
+#
+# TOML allows each [table] header once: uncomment keys under the header that is already here, never add a second copy of
+# a header. Top-level keys go above the first header.
+
+# Git folders (top-level keys). Repositories under gitlab_projects_dir (relative to home) use the work identity; those
+# under Projects/<gh_projects_dir> use the GitHub include.
+# gitlab_projects_dir = "Projects/gitlab"
+# gh_projects_dir = "github"
 
 [tools]
-# "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in, installs nothing)
 prompt = "oh-my-posh" # "oh-my-posh", "powerlevel10k" or "none"
 ls = "eza"           # "eza", "lsd" or "none"
+# "iterm2", "warp", "ghostty", "alacritty", "kitty", "hyper", "wezterm" or "terminal" (built-in, installs nothing)
 terminal = "iterm2"
 # Editors/IDEs by Homebrew cask name: "visual-studio-code", "zed", "cursor", "vscodium", "sublime-text", "webstorm",
 # "intellij-idea", "pycharm"
 editors = ["visual-studio-code"]
+# Homebrew tools to move to mise ("d2", "mas"); only ones installed with Homebrew are offered
+# migrate_to_mise = []
+# Container runtime (exactly one) and local LLM runners (default none; installed apps are detected)
+# container = "none"  # "docker", "orbstack", "colima" or "none"
+# llm = []            # "ollama", "jan", "msty" and, on Apple Silicon, "lm-studio"
+# Optional tool groups (contents in .chezmoidata/tool-groups.yaml) and GUI apps by cask name; none by default.
+# Groups: "shell", "git", "lint", "lsp", "ai", "cloud", "containers", "security", "dev", "work"
+# groups = ["shell", "git"]
+# apps = ["rectangle", "maccy"]
 
 [tools.ai]
 claude = false
@@ -37,29 +54,26 @@ logseq = false
 # name = "john.doe"
 # email = "john.doe@example.com"
 
-# Git identities. Repositories under gitlab_projects_dir (prompted, relative to home) use the work identity; those under
-# Projects/<gh_projects_dir> use the GitHub include. signing_key (absolute path) is the key for both the base and GitHub.
-# gitlab_projects_dir = "Projects/gitlab"   # top-level key: move it above the first [table] in this file
+# signing_key (absolute path) is the key for both the base identity and GitHub; default ~/.ssh/id_ed25519.pub
 # [user.github]
-# signing_key = "/Users/john.doe/.ssh/id_ed25519_github.pub"   # base and GitHub key; default: ~/.ssh/id_ed25519.pub
+# signing_key = "/Users/john.doe/.ssh/id_ed25519_github.pub"
 
-# Pick the identities by remote URL instead of by folder (git 2.36 or later), so a clone works wherever it lives.
-# Patterns are git hasconfig globs; list the ssh and https forms you use.
+# How git picks the identities. match = "gitdir" (default) uses the folders above; "remote" uses remote URLs (git 2.36 or
+# later), so a clone works wherever it lives. Patterns are git hasconfig globs: list the ssh and https forms you use.
+#
+# Either the fixed GitHub and work pair (work_remote_patterns, github_remote_patterns), or a list of git servers
+# ([[git.servers]] below), each with its own include file and key. A server needs a one-line stub,
+# dot_config/gitconfig/servers/<name>.gitconfig.tmpl (github and gitlab exist; copy one and change the name). Its key is
+# ~/.ssh/id_ed25519_<name>.pub unless the entry sets signing_key. identity "github" or "work" (default) chooses the name
+# and email, which user_name and user_email override. With match "remote" a server's remote_patterns are used, with
+# "gitdir" its dirs (relative to home). A repository matching two servers gets the later one; one matching none gets the
+# default server (the first listed unless set). Deleting the server entries keeps a stored list: to turn it off, use
+# the empty-list form of servers instead (servers set to an empty array).
 # [git]
 # match = "remote"                    # "gitdir" (default) or "remote"
 # work_remote_patterns = ["git@gitlab.com:acme/**", "https://gitlab.com/acme/**"]
 # github_remote_patterns = ["git@github.com:john.doe/**", "https://github.com/john.doe/**"]
-
-# Or list your git servers: each gets its own include file and key, and the lists above are not used. A server needs a
-# one-line stub, dot_config/gitconfig/servers/<name>.gitconfig.tmpl (github and gitlab exist; copy one and change the
-# name). Its key is ~/.ssh/id_ed25519_<name>.pub unless signing_key is set. identity "github" or "work" (default)
-# chooses the name and email, which user_name and user_email override. With match = "remote" the server's
-# remote_patterns are used, with "gitdir" its dirs (relative to home). A repository matching two servers gets the
-# later one; one matching none gets the default server (the first listed unless set). To turn a stored list off, set
-# servers = [] (deleting the lines keeps the stored list).
-# [git]
-# match = "remote"
-# default = "github"
+# default = "github"                  # with git.servers only
 # [[git.servers]]
 # name = "github"
 # identity = "github"
@@ -70,7 +84,10 @@ logseq = false
 # remote_patterns = ["git@gitlab.com:acme/**", "https://gitlab.com/acme/**"]
 # dirs = ["Projects/gitlab"]
 
-# Finicky (when "finicky" is in tools.apps): values for ~/.config/finicky/config.local.ts, which the repo renders
+# Finicky (when "finicky" is in tools.apps): values for ~/.config/finicky/config.local.ts, which the repo renders.
+# Browser roles: brave, chrome, edge, firefox, opera, safari or vivaldi. Profiles work on Chromium browsers only
+# (brave, chrome, edge, vivaldi). Work sites go to work_browser, everything else to personal_browser; tooling_browser
+# takes the LLM provider, GitLab Pages and local HTML files.
 # [finicky]
 # atlassian_canonical = "your-canonical-subdomain"
 # atlassian_redirect_subdomains = ["old-subdomain-1"]
@@ -82,9 +99,6 @@ logseq = false
 # refined_site_domain = "your-workspace.refined.site"
 # gitlab_pages_host = "your-group.gitlab.io"
 # chrome_work_profile = "your-chrome-profile-name"   # profile Microsoft sign-in opens in, on the tooling browser
-# Browser roles: brave, chrome, edge, firefox, opera, safari or vivaldi. Profiles work on Chromium browsers only
-# (brave, chrome, edge, vivaldi). Work sites go to work_browser, everything else to personal_browser; tooling_browser
-# takes the LLM provider, GitLab Pages and local HTML files.
 # work_browser = "firefox"
 # work_profile = ""
 # personal_browser = "brave"
@@ -104,20 +118,6 @@ logseq = false
 # enabled = true
 # manager = "sdkman"
 
-# Homebrew tools to move to mise ("colima", "d2", "mas"); only ones installed with Homebrew are offered
-# [tools]
-# migrate_to_mise = []
-
-# Container runtime (exactly one) and local LLM runners (default none; installed apps are detected)
-# [tools]
-# container = "none"  # "docker", "orbstack", "colima" or "none"
-# llm = []            # "ollama", "jan", "msty" and, on Apple Silicon, "lm-studio"
-
-# Optional tool groups (contents in .chezmoidata/tool-groups.yaml) and GUI apps by cask name; none by default
-# [tools]
-# groups = ["shell", "git"]   # any of "shell", "git", "lint", "lsp", "ai", "cloud", "containers", "security", "dev", "work"
-# apps = ["rectangle", "maccy"]
-
 # Linux only: fnox uses age instead of the keychain. Public key (recipient); empty skips the fnox config.
 # [secrets]
 # age_recipient = "age1..."
@@ -126,13 +126,13 @@ logseq = false
 # GitHub Apps for fnox github-app leases (short-lived gh tokens), one entry per installation, each with its own app.
 # Setup steps: README "GitHub tokens". The ids are not secret; omit an entry to render no lease for it.
 # Private keys: macOS keychain (service "fnox", account GITHUB_APP_PRIVATE_KEY for `user`,
-# GITHUB_APP_PRIVATE_KEY_<org> for an org); Linux uses key_age.
+# GITHUB_APP_PRIVATE_KEY_<org> for an org); Linux uses key_age. Replace acme with the org's name.
 # [github_app.user]                    # fnox exec -- gh ...
 # app_id = "123456"
 # installation_id = "11111111"         # https://github.com/settings/installations/<id>
 # slug = "<app-slug>"                  # optional: the bot is <app-slug>[bot]
 # key_age = "<age ciphertext of the app's PEM private key>"   # Linux only
-# [github_app.orgs.<org>]              # fnox -P <org> exec -- gh ...
+# [github_app.orgs.acme]               # fnox -P acme exec -- gh ...
 # app_id = "654321"
 # installation_id = "22222222"         # https://github.com/organizations/<org>/settings/installations/<id>
 # slug = "<app-slug>"
