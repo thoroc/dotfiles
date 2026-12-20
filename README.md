@@ -57,6 +57,16 @@ up to date. That file holds the answers and private values (work identity, git r
    git -C ~/.dotfiles remote set-url origin git@github.com:thoroc/dotfiles.git
    ```
 
+   To be guided through the private choices from here on (the answers file, SSH keys and git servers, fnox, Finicky),
+   install [Claude Code](https://code.claude.com/docs/en/setup) with its own installer, open it in the repo and ask it
+   to "set up the dotfiles". The repo's `dotfiles-setup` skill then asks one question at a time and writes only to
+   `~/.config/chezmoi/init-defaults.toml`, after you approve each change:
+
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash
+   cd ~/.dotfiles && ~/.local/bin/claude
+   ```
+
 4. Copy the content of the 1Password note, then write it to the defaults file. Every key in it is used instead of a
    prompt; anything missing is asked for in step 6.
 
