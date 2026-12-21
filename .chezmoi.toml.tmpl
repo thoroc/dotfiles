@@ -115,7 +115,7 @@
        trusts the tap entries of the chosen groups and apps when it is true. */ -}}
 {{- $trustTaps := dig "tools" "trust_taps" nil $d -}}
 {{- if and $darwin (or $toolGroups $apps) -}}
-{{-   $trustTaps = promptBoolOnce $d "tools.trust_taps" "Trust the Homebrew packages from third-party taps in your tool groups and apps (today oktadeveloper/tap/okta and arthur-ficial/tap/apfel)? A yes also covers such packages added to those groups later" false -}}
+{{-   $trustTaps = promptBoolOnce $d "tools.trust_taps" "Trust the Homebrew packages from third-party taps in your tool groups and apps (today oktadeveloper/tap/okta and arthur-ficial/tap/apfel), including any added to those groups later" false -}}
 {{- end -}}
 
 {{- /* Shells */ -}}
