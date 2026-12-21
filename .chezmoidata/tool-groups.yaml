@@ -19,7 +19,7 @@ toolGroups:
       "npm:@actions/languageserver", "terraform-lsp"]
   ai:
     mise: ["github:AlexsJones/llmfit", "github:raine/claude-history", "github:rtk-ai/rtk", "npm:agent-browser", "npm:ccusage",
-      "npm:claude-mem", "npm:mcp-remote", "npm:mcpx-cli", "npm:repomix", "npm:skills",
+      "npm:claude-mem", "npm:mcp-remote", "npm:repomix", "npm:skills",
       "github:pantheon-org/pantheon-skill-auditor"]
     brew: ["arthur-ficial/tap/apfel"]
   cloud:
