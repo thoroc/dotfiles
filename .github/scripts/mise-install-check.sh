@@ -90,8 +90,10 @@ if grep -q '^pipx:' <<<"$tools"; then
   add_prereq uv || true
   add_prereq pipx || true
 fi
-if [ "${#prereqs[@]}" -gt 0 ]; then
-  mise install "${prereqs[@]}"
+# A prerequisite that fails is not fatal here: it is a tool in its own right, so the loop below installs it again and
+# lists it with the other failures, and the run still reports every tool on this platform.
+if [ "${#prereqs[@]}" -gt 0 ] && ! mise install "${prereqs[@]}"; then
+  echo "::warning::a prerequisite failed to install (${prereqs[*]}); its failure is listed below"
 fi
 
 failed=()
