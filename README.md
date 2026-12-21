@@ -282,8 +282,8 @@ full history every run, which also checks whether a secret it finds is still liv
 Versions in `mise.toml`, in `mise-tools.toml` and in the workflow actions are pinned exactly.
 [Renovate](https://docs.renovatebot.com/) (`renovate.json`) proposes updates on Sunday nights (Europe/London) once a
 release is 30 days old: minor, patch and digest updates come as one PR that merges itself when CI passes, majors as
-separate PRs to review. Security fixes are opened immediately. hk is held at 2.0.1, the last release with an Intel macOS
-build.
+separate PRs to review. Security fixes are opened immediately. hk is held at 2.0.1 because `hk.pkl` pins that release's
+schema; bump both together by hand. No hk release has an Intel macOS build, so mise cannot install hk there.
 
 `mise-tools.toml` holds the version of every global tool written to `~/.config/mise/config.toml` (base tools, tool
 groups, languages and the move-to-mise list). Renovate groups its minor and patch updates in one PR, which merges itself
