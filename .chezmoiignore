@@ -23,6 +23,12 @@ Library
 .config/fnox
 {{ end -}}
 
+# secrets.manage_fnox_config = false (init-defaults.toml) leaves the fnox config alone on this machine, so entries that
+# fnox set or a local task wrote into it survive apply
+{{ if not (dig "secrets" "manage_fnox_config" true .) -}}
+.config/fnox/config.toml
+{{ end -}}
+
 # Prompt and ls configs only for the selected tools
 {{ if ne (dig "tools" "prompt" "oh-my-posh" .) "oh-my-posh" -}}
 .config/oh-my-posh

@@ -64,6 +64,8 @@
 {{- if not $darwin -}}
 {{-   $age_recipient = promptStringOnce $d "secrets.age_recipient" "age public key (recipient) for fnox secrets, empty to skip" "" -}}
 {{- end -}}
+{{- /* secrets.manage_fnox_config (no prompt; set in init-defaults.toml): false leaves ~/.config/fnox/config.toml alone on this machine (.chezmoiignore), for a config that fnox set or a local task writes into. Default true. Written into [data] only when false. */ -}}
+{{- $manageFnox := dig "secrets" "manage_fnox_config" true $d -}}
 
 {{- /* Shell prompt and ls replacement: one choice each ("none" keeps the shell default and installs nothing) */ -}}
 {{- $prompt := promptChoiceOnce $d "tools.prompt" "Shell prompt" (list "oh-my-posh" "powerlevel10k" "none") "oh-my-posh" -}}
@@ -440,6 +442,13 @@ age_recipient = {{ $age_recipient | quote }}
 {{- with dig "secrets" "github_token_age" "" $d }}
 github_token_age = {{ . | quote }}
 {{- end }}
+{{- if not $manageFnox }}
+manage_fnox_config = false
+{{- end }}
+{{- else if not $manageFnox }}
+
+[data.secrets]
+manage_fnox_config = false
 {{- end }}
 
 {{- /* GitHub Apps for fnox `github-app` leases (no prompt; set in init-defaults.toml). One entry per installation, each naming its own app: `user` for the personal account, `orgs.<org>` per org. app_id and installation_id are not secret; the optional slug names the bot (`<slug>[bot]`) in ~/.claude/CLAUDE.md; the private key is in the keychain (macOS) or the entry's age ciphertext `key_age` (Linux). An entry missing either id is dropped. */ -}}

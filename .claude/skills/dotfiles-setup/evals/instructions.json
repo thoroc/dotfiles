@@ -65,6 +65,12 @@
       "type": "procedure",
       "why_given": "new knowledge",
       "content": "Finicky profiles only work on Chromium browsers; personal_browser is separate from tools.browser."
+    },
+    {
+      "id": "i12",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "When something else writes into ~/.config/fnox/config.toml (fnox set, a local mise task), offer [secrets] manage_fnox_config = false in init-defaults.toml so chezmoi leaves the file alone, instead of reading or editing the file; the person then keeps it current."
     }
   ]
 }

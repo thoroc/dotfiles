@@ -121,10 +121,13 @@ logseq = false
 # enabled = true
 # manager = "sdkman"
 
-# Linux only: fnox uses age instead of the keychain. Public key (recipient); empty skips the fnox config.
 # [secrets]
+# Linux only: fnox uses age instead of the keychain. Public key (recipient); empty skips the fnox config.
 # age_recipient = "age1..."
 # github_token_age = "<age ciphertext of the classic PAT, exported as HOMEBREW_GITHUB_API_TOKEN and MISE_GITHUB_TOKEN>"
+# Any OS: false leaves ~/.config/fnox/config.toml alone on this machine, when fnox set or a local task writes into it;
+# you then keep that file current yourself. Default true: chezmoi writes it from the repo template.
+# manage_fnox_config = false
 
 # GitHub Apps for fnox github-app leases (short-lived gh tokens), one entry per installation, each with its own app.
 # Setup steps: README "GitHub tokens". The ids are not secret; omit an entry to render no lease for it.
