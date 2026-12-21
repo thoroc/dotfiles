@@ -1,5 +1,10 @@
 {{- /* Versions come from mise-tools.toml (repo-only, kept current by Renovate); a missing pin renders as latest. */ -}}
 {{- $pins := (include "mise-tools.toml" | fromToml).tools -}}
+{{- /* aube has no Intel Mac build, so on an Intel Mac it is compiled from crates.io (tool_alias at the end) */ -}}
+{{- $intelAube := false -}}
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "amd64") -}}
+{{-   range $g := (dig "tools" "groups" (list) .) }}{{ if has "aube" (dig $g "mise" (list) $.toolGroups) }}{{ $intelAube = true }}{{ end }}{{ end -}}
+{{- end -}}
 [tools]
 "github:cli/cli" = {{ index $pins "github:cli/cli" | default "latest" | quote }}
 {{ range (dig "tools" "migrate_to_mise" (list) .) -}}
@@ -100,9 +105,9 @@
 {{ end -}}
 {{ end -}}
 "rumdl" = {{ index $pins "rumdl" | default "latest" | quote }}
-{{/* Intel builds delta from source, so a toolchain is required: mise installs one when no other manager (rustup, brew, other) provides rustc */ -}}
+{{/* Intel builds delta (and aube) from source, so a toolchain is required: mise installs one when no other manager (rustup, brew, other) provides rustc */ -}}
 {{ $rustManager := dig "lang" "rust" "manager" "mise" . -}}
-{{ if or (eq $rustManager "mise") (and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "amd64") (eq $rustManager "none") (dig "tools" "enable" "delta" true .)) -}}
+{{ if or (eq $rustManager "mise") (and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "amd64") (eq $rustManager "none") (or (dig "tools" "enable" "delta" true .) $intelAube)) -}}
 "rust" = {{ index $pins "rust" | default "latest" | quote }}
 {{ end -}}
 {{ if eq (dig "lang" "ruby" "manager" "none" .) "mise" -}}
@@ -152,3 +157,10 @@ experimental = true
 minimum_release_age = "7d"
 # hk is the git hook runner for the dotfiles repo (mise.toml); install its newest release without waiting out the cooloff
 minimum_release_age_excludes = ["hk"]
+{{- if $intelAube }}
+
+[tool_alias]
+# No Intel Mac build of aube: compile it from crates.io (Rust above, cmake from Homebrew). The tool keeps the name aube,
+# so npm: tools, which install through aube, still find it.
+aube = "cargo:aube"
+{{- end }}

@@ -81,6 +81,10 @@ mkdir -p "$MISE_CONFIG_DIR"
 export MISE_GLOBAL_CONFIG_FILE="$work/config-eza.toml"
 prereqs=()
 add_prereq() { grep -qx "$1" <<<"$rendered" && prereqs+=("$1@$(pin "$1")"); }
+# A tool the config aliases to cargo: (aube on an Intel Mac) is compiled, so Rust comes first.
+if yq -p toml -oy -r '.tool_alias // {} | .[]' "$work/config-eza.toml" | grep -q '^cargo:'; then
+  add_prereq rust || true
+fi
 if grep -q '^npm:' <<<"$tools"; then
   add_prereq node || true
   add_prereq aube || true
