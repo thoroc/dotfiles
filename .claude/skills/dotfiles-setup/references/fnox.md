@@ -15,6 +15,10 @@ fnox resolves secrets (a classic GitHub PAT for Homebrew and mise, GitHub App ke
    `security add-generic-password -U -s fnox -a GITHUB_TOKEN -w` (it prompts for the value; never type it into chat).
 3. **GitHub App tokens for `gh`?** Optional. The README section "GitHub tokens" covers the `[github_app.*]` entries in
    `init-defaults.toml` and where each private key is kept.
+4. **Does anything else write into the fnox config?** For example `fnox set`, or a mise task of the person's that stores
+   values there. chezmoi writes `~/.config/fnox/config.toml` from the template on apply, so offer
+   `manage_fnox_config = false` under `[secrets]` in `init-defaults.toml`: chezmoi then leaves the file alone, and the
+   person keeps it current. Ask; never read the file to find out.
 
 ## Checks
 

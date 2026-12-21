@@ -306,6 +306,11 @@ can be stored for rate limits; it is exported only as `HOMEBREW_GITHUB_API_TOKEN
 [fnox `github-app` lease](https://github.com/jdx/fnox/blob/main/docs/leases/github-app.md), set as `GH_TOKEN` for one
 command only.
 
+chezmoi writes `~/.config/fnox/config.toml` from the repo on every apply. If you add your own entries to it (with
+`fnox set`, or a mise task of yours that stores values there), set `manage_fnox_config = false` under `[secrets]` in
+`init-defaults.toml` and run `mise run init`: chezmoi then leaves that file alone on this machine, and keeping it
+current with the repo is up to you.
+
 ### Rate-limit token (optional)
 
 mise and Homebrew download from GitHub without a token, but anonymous requests have a low hourly limit that a fresh

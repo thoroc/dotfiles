@@ -239,13 +239,15 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   lives once in `dot_config/zsh/dot_common.zsh.tmpl` (sourced by both). fnox uses the keychain on macOS and an age
   provider on Linux: the public key comes from `secrets.age_recipient` (prompted on Linux, or set in
   `init-defaults.toml`, with an optional encrypted `secrets.github_token_age`); without it `.config/fnox` is not
-  applied. The classic PAT is exported only as `HOMEBREW_GITHUB_API_TOKEN` and `MISE_GITHUB_TOKEN`, never
-  `GITHUB_TOKEN`. gh gets short-lived GitHub App installation tokens as `GH_TOKEN` from the fnox `github-app` lease, via
-  `fnox exec -- gh ...` (`github_app.user`) or `fnox -P <org> exec -- gh ...` (one profile per `github_app.orgs.<org>`).
-  Each entry names its own `app_id`, `installation_id`, an optional `slug` (the bot's name, listed with each configured
-  owner in the templated `~/.claude/CLAUDE.md`) and, on Linux, `key_age`; on macOS the key is keychain account
-  `GITHUB_APP_PRIVATE_KEY` (user) or `GITHUB_APP_PRIVATE_KEY_<org>`. fnox reads the key only from the
-  `FNOX_GITHUB_APP_PRIVATE_KEY` secret, so each org profile overrides that secret. Entries come from
+  applied. `secrets.manage_fnox_config = false` (defaults file only, written into `[data]` only when false) makes
+  `.chezmoiignore` leave `.config/fnox/config.toml` alone on that machine, for a config that `fnox set` or a local task
+  writes into; the person then keeps it current. The classic PAT is exported only as `HOMEBREW_GITHUB_API_TOKEN` and
+  `MISE_GITHUB_TOKEN`, never `GITHUB_TOKEN`. gh gets short-lived GitHub App installation tokens as `GH_TOKEN` from the
+  fnox `github-app` lease, via `fnox exec -- gh ...` (`github_app.user`) or `fnox -P <org> exec -- gh ...` (one profile
+  per `github_app.orgs.<org>`). Each entry names its own `app_id`, `installation_id`, an optional `slug` (the bot's
+  name, listed with each configured owner in the templated `~/.claude/CLAUDE.md`) and, on Linux, `key_age`; on macOS the
+  key is keychain account `GITHUB_APP_PRIVATE_KEY` (user) or `GITHUB_APP_PRIVATE_KEY_<org>`. fnox reads the key only
+  from the `FNOX_GITHUB_APP_PRIVATE_KEY` secret, so each org profile overrides that secret. Entries come from
   `init-defaults.toml`; none are rendered without them. On Linux git's credential helper is `gh auth git-credential` for
   github.com and gist (it reads `GH_TOKEN` under `fnox exec`; plain git is anonymous); macOS keeps `osxkeychain`.
   `chezmoi execute-template` cannot fake `.chezmoi.os`; to test Linux, run `chezmoi init` and `apply` in a Debian

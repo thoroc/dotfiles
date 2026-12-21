@@ -1,9 +1,9 @@
 {
   "instructions_coverage": {
-    "total_instructions": 11,
-    "covered_instructions": 11,
+    "total_instructions": 12,
+    "covered_instructions": 12,
     "coverage_percentage": 100,
-    "notes": "Scenario 0 covers the edit procedure end to end (i1-i3, i5-i8, i10); scenario 1 key setup without reading ~/.ssh (i1, i2, i4, i8); scenario 2 stored answers outliving the file and Finicky specifics (i7-i9, i11). Written for review; not run against an agent."
+    "notes": "Scenario 0 covers the edit procedure end to end (i1-i3, i5-i8, i10); scenario 1 key setup without reading ~/.ssh (i1, i2, i4, i8); scenario 2 stored answers outliving the file, Finicky specifics and the fnox config switch (i7-i9, i11, i12). Written for review; not run against an agent."
   },
   "scenario_count": 3
 }
