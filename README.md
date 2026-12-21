@@ -99,6 +99,12 @@ up to date. That file holds the answers and private values (work identity, git r
    - TouchID is enabled for `sudo`, and automatic macOS update checks, downloads and installs are turned on.
    - Homebrew is installed if missing, then the chosen packages and apps; mise is installed into `~/.local/bin` if
      missing, then every tool in the mise config.
+   - Homebrew skips packages from third-party taps until you trust them. If you answered yes to the trust question at
+     `init` (`tools.trust_taps`), the apply trusts the tap packages of your chosen groups and apps first (today
+     `oktadeveloper/tap/okta` in `work` and `arthur-ficial/tap/apfel` in `ai`). If you answered no, trust one by hand
+     and apply again, for example `brew trust --cask oktadeveloper/tap/okta` or
+     `brew trust --formula arthur-ficial/tap/apfel`. Trust is kept in `~/.homebrew/trust.json` (or under
+     `$XDG_CONFIG_HOME/homebrew/`).
 
    ```sh
    ~/.local/bin/chezmoi apply
@@ -205,7 +211,7 @@ those yourself.
 - A OneDrive LaunchAgent plist
 - Tools listed in `dot_config/mise/config.toml`, managed by `mise` (upgrades wait 7 days after release)
 - Optional tool groups (`tools.groups`, listed in `.chezmoidata/tool-groups.yaml`) and GUI apps (`tools.apps`), none
-  unless chosen at `init`
+  unless chosen at `init`; their third-party tap packages are trusted first when `tools.trust_taps` is yes
 
 ## Claude Code config
 

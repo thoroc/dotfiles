@@ -13,9 +13,11 @@ answers. `init-defaults.example.toml` in the repo lists every key, commented, wi
 2. **Identity.** `[user.work]` name and email, `[user.github]` name (the GitHub username) and email.
 3. **Folders.** `projects_dir`, `gh_projects_dir`, `gitlab_projects_dir` (top-level keys, above the first table).
 4. **Tool choices.** Walk through `[tools]` with the person: `prompt`, `ls`, `terminal`, `browser` (the Dock browser,
-   not Finicky's), `editors`, `js_pm`, `groups`, `apps`, `container`, `llm`, and the `[tools.ai]` and `[tools.notes]`
-   toggles. For each, say what the default is and that an app already in `/Applications` is detected. The meaning of
-   each is in `CLAUDE.md` (Architecture). Language-specific dev tools are left to projects, not added here.
+   not Finicky's), `editors`, `js_pm`, `groups`, `apps`, `trust_taps` (whether to trust the third-party tap packages of
+   those groups and apps, such as the `okta` cask; say what a yes covers), `container`, `llm`, and the `[tools.ai]` and
+   `[tools.notes]` toggles. For each, say what the default is and that an app already in `/Applications` is detected.
+   The meaning of each is in `CLAUDE.md` (Architecture). Language-specific dev tools are left to projects, not added
+   here.
 5. **Languages.** Detected at init; only the Homebrew-to-mise `migrate` question needs an answer.
 
 Write the answers with the editing rules in `SKILL.md`, then run init.

@@ -7,12 +7,37 @@
 {{-   range (dig $g "cask" (list) $.toolGroups) }}{{ $extra = append $extra (printf "cask %q" .) }}{{ end -}}
 {{- end -}}
 {{- range (dig "tools" "apps" (list) .) }}{{ $extra = append $extra (printf "cask %q" .) }}{{ end -}}
+{{- /* Third-party tap packages (user/tap/name) of the chosen groups and apps, trusted before the bundle when
+       tools.trust_taps is true; Homebrew 7 ignores untrusted taps. */ -}}
+{{- $tapFormulae := list -}}
+{{- $tapCasks := list -}}
+{{- if dig "tools" "trust_taps" false . -}}
+{{-   range $g := (dig "tools" "groups" (list) .) -}}
+{{-     range (dig $g "brew" (list) $.toolGroups) }}{{ if contains "/" . }}{{ $tapFormulae = append $tapFormulae . }}{{ end }}{{ end -}}
+{{-     range (dig $g "cask" (list) $.toolGroups) }}{{ if contains "/" . }}{{ $tapCasks = append $tapCasks . }}{{ end }}{{ end -}}
+{{-   end -}}
+{{-   range (dig "tools" "apps" (list) .) }}{{ if contains "/" . }}{{ $tapCasks = append $tapCasks . }}{{ end }}{{ end -}}
+{{- end -}}
 #!{{ .os_shell }}
 
 eval "$({{ .homebrew_prefix }}/bin/brew shellenv)"
 
 # Install what is missing only: no `brew update` (~19s) and no upgrade of outdated casks
 export HOMEBREW_NO_AUTO_UPDATE=1
+{{- if or $tapFormulae $tapCasks }}
+
+# Trust the third-party tap packages chosen at init (tools.trust_taps), or brew bundle skips them
+if brew trust --help >/dev/null 2>&1; then
+{{-   with uniq $tapFormulae }}
+  echo "Trusting formulae:{{ range . }} {{ . }}{{ end }}"
+  brew trust --formula{{ range . }} {{ . | quote }}{{ end }} || echo "warning: brew trust --formula failed; brew bundle will skip these formulae" >&2
+{{-   end }}
+{{-   with uniq $tapCasks }}
+  echo "Trusting casks:{{ range . }} {{ . }}{{ end }}"
+  brew trust --cask{{ range . }} {{ . | quote }}{{ end }} || echo "warning: brew trust --cask failed; brew bundle will skip these casks" >&2
+{{-   end }}
+fi
+{{- end }}
 brew bundle --no-upgrade --file=/dev/stdin <<EOF
 brew "rlwrap"
 # curl: .common.zsh puts its opt/curl/bin first; installed on request so brew autoremove keeps it, and newer than macOS's
