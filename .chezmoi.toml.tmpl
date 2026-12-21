@@ -110,6 +110,13 @@
 {{- if and $darwin (not (kindIs "slice" (dig "tools" "apps" "" $d))) -}}
 {{-   $apps = promptMultichoice "Apps to install (Homebrew casks, none by default)" (list "alt-tab" "betterdisplay" "bruno" "clocker" "doll" "drawio" "finetune" "finicky" "handy" "hiddenbar" "keka" "keycastr" "maccy" "monitorcontrol" "pearcleaner" "postman" "rectangle" "stats" "whispering") (list) -}}
 {{- end -}}
+{{- /* Packages from third-party taps (tools.trust_taps): Homebrew 7 ignores them until `brew trust` records them.
+       Asked once on macOS when tool groups or apps are chosen, default no; kept once answered. The install script
+       trusts the tap entries of the chosen groups and apps when it is true. */ -}}
+{{- $trustTaps := dig "tools" "trust_taps" nil $d -}}
+{{- if and $darwin (or $toolGroups $apps) -}}
+{{-   $trustTaps = promptBoolOnce $d "tools.trust_taps" "Trust the Homebrew packages from third-party taps in your tool groups and apps (today oktadeveloper/tap/okta and arthur-ficial/tap/apfel)? A yes also covers such packages added to those groups later" false -}}
+{{- end -}}
 
 {{- /* Shells */ -}}
 
@@ -415,6 +422,10 @@ js_pm = {{ $jsPm | toJson }}
 groups = {{ $toolGroups | toJson }}
 # GUI apps to install, by Homebrew cask name (see the "Apps to install" prompt)
 apps = {{ $apps | toJson }}
+{{- if not (kindIs "invalid" $trustTaps) }}
+# trust the third-party tap packages of the chosen groups and apps before brew bundle (brew trust)
+trust_taps = {{ $trustTaps }}
+{{- end }}
 # Homebrew tools to move to mise; consumed by the mise config and the migration script
 migrate_to_mise = {{ $moveChosen | toJson }}
 # local LLM runners to install (ollama, jan, msty, lm-studio on Apple Silicon)
