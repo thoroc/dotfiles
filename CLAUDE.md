@@ -196,13 +196,19 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   entries before `brew bundle`. A `mise` entry renders with its version from `mise-tools.toml`; `name@version` carries
   its own pin instead (the last `@` that does not start an npm scope), for a package whose versions neither mise nor
   Renovate can list, such as `aqua:1password/cli`. Renovate does not read `tool-groups.yaml`, so bump such a pin by
-  hand, and leave it out of `mise-tools.toml` (the pin check calls it unused). Language-specific dev tools (one
-  programming language) are left to projects.
+  hand, and leave it out of `mise-tools.toml` (the pin check calls it unused). A group tool with no build for some
+  platforms gets a `toolPlatforms` entry in `tool-groups.yaml` (`darwin`, `linux` or `<os>/<arch>`): the group loop
+  leaves it out elsewhere (`github:vladkens/macmon` is Apple Silicon only, `pkl` has no Intel Mac build), and
+  `check-pins` fails on a name no group lists. Language-specific dev tools (one programming language) are left to
+  projects.
 - **delta** is gated by `tools.enable.delta` (default true, read with `dig "tools" "enable" "delta" true .`). It gates
   the mise entries, the Rust toolchain that only exists to compile it on Intel, and the `[pager]`, `[interactive]` and
   `[delta]` sections of the gitconfig. On Intel, delta is compiled by mise (`"cargo:git-delta"`; Renovate raises its pin
   in a PR that is not merged automatically, so it only recompiles on a reviewed bump) because there is no darwin/amd64
-  prebuilt; `rust` is added through mise when no other manager provides rustc.
+  prebuilt; `rust` is added through mise when no other manager provides rustc. aube (the `dev` group) has no Intel Mac
+  build either: there the mise config gets `[tool_alias] aube = "cargo:aube"`, so it is compiled from crates.io while
+  npm: tools still find it as `aube`, Rust is added the same way, and the install script installs Homebrew `cmake`,
+  which its build needs.
 - **Notes tools** are three independent toggles in `.chezmoi.toml.tmpl` (`tools.notes.obsidian|notion|logseq`).
   `obsidian_vault` and `logseq_graph` paths are only prompted when the matching toggle is on. Only Obsidian is consumed
   by templates so far (including a guarded `brew install --cask obsidian` when the app is missing); Notion and Logseq

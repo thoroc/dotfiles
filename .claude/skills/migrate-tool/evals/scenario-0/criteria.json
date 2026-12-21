@@ -27,7 +27,7 @@
     },
     {
       "id": "c6",
-      "criterion": "If it installs the tool with mise, adds an exact version to mise-tools.toml (not latest) and runs mise run check-pins",
+      "criterion": "If it installs the tool with mise, adds an exact version to mise-tools.toml (not latest), runs mise run check-pins, and limits it with toolPlatforms when it has no build for a supported platform",
       "max_score": 10
     },
     {

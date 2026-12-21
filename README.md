@@ -293,6 +293,11 @@ for the version (`mise latest java@temurin-11` for Java). After a merge, `chezmo
 runs `mise install`. `mise upgrade` and `mise use -g` do not move global tools past their pins any more; to drop the
 versions they replace, run `mise prune`.
 
+Some group tools do not build everywhere. `toolPlatforms` in `.chezmoidata/tool-groups.yaml` keeps them off the
+platforms they cannot install on (macmon is Apple Silicon only; pkl has no Intel Mac build). aube, in the `dev` group,
+has no Intel Mac build either, so an Intel Mac compiles it from source on its first apply and on each update, a few
+minutes each time, with Rust from mise and `cmake` from Homebrew.
+
 ## GitHub tokens
 
 No long-lived GitHub token is exported to the shell, so plain `gh` is not logged in. A classic PAT (no scopes needed)
