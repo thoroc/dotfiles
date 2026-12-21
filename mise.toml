@@ -6,6 +6,8 @@ betterleaks = "1.10.1"
 kingfisher = "2.20.0"
 # Scores the repo skills; the skill-audit workflow and mise run audit-skills use this pin
 "github:pantheon-org/pantheon-skill-auditor" = "0.5.0"
+# Reads TOML and YAML for the mise pin check (check-pins task, hk and the mise-pins workflow)
+yq = "4.55.1"
 
 [hooks]
 enter = "mise install --quiet"
@@ -77,3 +79,7 @@ case "$c" in
   *) git config hook.hk-pre-commit.command "$(printf '%s' "$c" | sed 's#|| hk #|| PATH="$HOME/.local/share/mise/shims:/usr/local/bin:$PATH" hk #')" ;;
 esac
 '''
+
+[tasks.check-pins]
+description = "Check every global mise tool has a version in mise-tools.toml"
+run = ".github/scripts/check-mise-pins.sh"
