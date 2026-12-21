@@ -13,6 +13,7 @@
   - [Rate-limit token (optional)](#rate-limit-token-optional)
   - [How it works](#how-it-works)
   - [Set up an account](#set-up-an-account)
+  - [Your own fnox entries (optional)](#your-own-fnox-entries-optional)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -306,11 +307,6 @@ can be stored for rate limits; it is exported only as `HOMEBREW_GITHUB_API_TOKEN
 [fnox `github-app` lease](https://github.com/jdx/fnox/blob/main/docs/leases/github-app.md), set as `GH_TOKEN` for one
 command only.
 
-chezmoi writes `~/.config/fnox/config.toml` from the repo on every apply. If you add your own entries to it (with
-`fnox set`, or a mise task of yours that stores values there), set `manage_fnox_config = false` under `[secrets]` in
-`init-defaults.toml` and run `mise run init`: chezmoi then leaves that file alone on this machine, and keeping it
-current with the repo is up to you.
-
 ### Rate-limit token (optional)
 
 mise and Homebrew download from GitHub without a token, but anonymous requests have a low hourly limit that a fresh
@@ -428,3 +424,26 @@ steps 1 to 3 are in the browser; the URL below fills in the form for you.
 
 To stop using an account, delete its entry and run step 6, then delete the keychain item and the key pair on the app.
 The keychain item and the key can mint tokens with every permission the app has, so treat them as high value.
+
+### Your own fnox entries (optional)
+
+chezmoi writes `~/.config/fnox/config.toml` from this repo, so anything you add to that file yourself is replaced at the
+next apply (chezmoi asks first when the file changed since it last wrote it). If you keep your own entries there, for
+example values stored with `fnox set` or by a mise task of yours, tell chezmoi to leave the file alone on that machine:
+
+1. Add these lines to `~/.config/chezmoi/init-defaults.toml` (or the key to its existing `[secrets]` table):
+
+   ```toml
+   [secrets]
+   manage_fnox_config = false
+   ```
+
+2. Run `mise run init`, so chezmoi stores the setting.
+
+3. Run `mise run plan`: `.config/fnox/config.toml` no longer appears in it. Apply as usual.
+
+From then on that file is yours: changes to the repo's fnox template (a new lease, a new secret name) no longer reach
+it, so copy what you need by hand. Deleting the lines from `init-defaults.toml` is not enough to undo it, because
+chezmoi keeps the stored answer: also remove `manage_fnox_config` from `[data.secrets]` in
+`~/.config/chezmoi/chezmoi.toml`, then run `mise run init` again. Your own mise tasks in `~/.config/mise/tasks/` are
+never touched: chezmoi manages only `~/.config/mise/config.toml` in that folder.
