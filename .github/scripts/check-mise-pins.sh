@@ -3,8 +3,8 @@
 # Tools come from the [tools] part of dot_config/mise/config.toml.tmpl, the mise lists in
 # .chezmoidata/tool-groups.yaml (an entry written name@version carries its own pin) and the
 # move-to-mise allowlist ($movable) in .chezmoi.toml.tmpl.
-# Fails on: a tool with no pin, a pin that is empty or "latest", a pin no tool uses, and a
-# tool line in the template that does not read its version from the pins.
+# Fails on: a tool with no pin, a pin that is empty or "latest", a pin no tool uses, a
+# tool line in the template that does not read its version from the pins, and a toolPlatforms name no group lists.
 # The single-quoted $pins and $movable are literal template text to match, not shell variables.
 # shellcheck disable=SC2016
 set -euo pipefail
@@ -47,6 +47,12 @@ done < <(comm -23 <(printf '%s\n' "$wanted") <(printf '%s\n' "$pinned_names") | 
 while IFS= read -r name; do
   problem "$name is pinned in $pins_file but no template, tool group or move-to-mise entry uses it"
 done < <(comm -13 <(printf '%s\n' "$wanted") <(printf '%s\n' "$pinned_names") | sed '/^$/d')
+
+all_group_names=$(yq -r '.toolGroups[].mise[]?' "$groups_file" | sed -E 's/^(.*[^:/@])@[^@/]+$/\1/' | sort -u)
+limited_names=$(yq -r '.toolPlatforms // {} | keys | .[]' "$groups_file" | sort -u)
+while IFS= read -r name; do
+  problem "$name has platforms in toolPlatforms ($groups_file) but no tool group lists it"
+done < <(comm -23 <(printf '%s\n' "$limited_names") <(printf '%s\n' "$all_group_names") | sed '/^$/d')
 
 if [ "$status" -eq 0 ]; then
   echo "check-mise-pins: $(printf '%s\n' "$wanted" | wc -l | tr -d ' ') tools, all pinned"

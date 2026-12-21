@@ -36,3 +36,10 @@ toolGroups:
   work:
     mise: ["glab", "okta-aws-cli", "pipx:mcp-atlassian", "github:pantheon-org/pantheon-journal"]
     cask: ["oktadeveloper/tap/okta", "slack", "soapui", "zoom"]
+
+# Platforms a group's mise tool installs on, for tools that do not build everywhere: "darwin", "linux", or
+# "<os>/<arch>" with chezmoi's names (darwin/arm64, darwin/amd64, linux/amd64, ...). A tool not listed installs on
+# every platform. Each name must be a mise entry of a group above (mise run check-pins fails otherwise).
+toolPlatforms:
+  "github:vladkens/macmon": ["darwin/arm64"]
+  pkl: ["darwin/arm64", "linux"]

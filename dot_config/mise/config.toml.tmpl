@@ -130,10 +130,14 @@
 "zoxide" = {{ index $pins "zoxide" | default "latest" | quote }}
 {{/* Optional tool groups (tools.groups); the lists live in .chezmoidata/tool-groups.yaml */ -}}
 {{ $node := ne (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
+{{ $os := .chezmoi.os -}}
+{{ $osArch := printf "%s/%s" .chezmoi.os .chezmoi.arch -}}
 {{ range $g := (dig "tools" "groups" (list) .) -}}
 {{ range (dig $g "mise" (list) $.toolGroups) -}}
-{{ if or $node (not (hasPrefix "npm:" .)) -}}
-{{/* An entry may pin a version as name@version (the last @ that does not start an npm scope); otherwise latest */ -}}
+{{/* toolPlatforms (tool-groups.yaml) limits a tool to the platforms it builds for; a tool not listed goes everywhere */ -}}
+{{ $limits := dig (regexReplaceAll "^(.*[^:/@])@[^@/]+$" . "${1}") (list) $.toolPlatforms -}}
+{{ if and (or $node (not (hasPrefix "npm:" .))) (or (not $limits) (has $os $limits) (has $osArch $limits)) -}}
+{{/* An entry may pin a version as name@version (the last @ that does not start an npm scope); otherwise its version comes from mise-tools.toml */ -}}
 {{ if regexMatch "^.*[^:/@]@[^@/]+$" . -}}
 {{ regexReplaceAll "^(.*[^:/@])@[^@/]+$" . "${1}" | quote }} = {{ regexReplaceAll "^.*[^:/@]@([^@/]+)$" . "${1}" | quote }}
 {{ else -}}
