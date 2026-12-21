@@ -65,6 +65,18 @@
       "type": "procedure",
       "why_given": "new knowledge",
       "content": "Verify by rendering origin/main and the branch with the same answers: only intended files change, nothing changes with the toggle off."
+    },
+    {
+      "id": "i12",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "A tool installed through mise gets its exact version in mise-tools.toml and its template line reads the pin; run mise run check-pins, which fails on a missing, latest or unused pin."
+    },
+    {
+      "id": "i13",
+      "type": "procedure",
+      "why_given": "new knowledge",
+      "content": "A tool-group mise entry with no build for one of the supported platforms (Linux, macOS arm64, macOS Intel) gets a toolPlatforms entry in .chezmoidata/tool-groups.yaml listing where it installs, rather than installing everywhere and failing on the rest."
     }
   ]
 }

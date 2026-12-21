@@ -58,15 +58,21 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **`dot_config/`** holds tool configs: `zsh` (aliases, functions, profile, env, rc), `gitconfig` (main plus
   github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
   list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`
-  (tasks). `.common.zsh` (sourced by `.zshenv` and `.zshrc`) starts with `typeset -gU path manpath`, puts Homebrew's
-  `bin` and `sbin` on PATH explicitly (shells that skip `.zprofile` and `.zshrc` have no other route), then the GNU
-  `gnubin` folders with a `(N)` glob qualifier, so a Mac with no GNU formulae does not abort the file. Keg-only formulae
-  are not put on PATH; the brew Java block adds `openjdk@11` explicitly, and Homebrew `curl` (keg-only, newer than
-  macOS's) keeps its own line and is installed by `run_onchange_darwin-install-packages`, on request, so
-  `brew autoremove` keeps it. `.zshrc` initialises completions (`compinit`, dump rebuilt at most daily) right after
-  `mise activate` and before `zoxide`; a new completion folder goes on `fpath` in that section, above `compinit`. The
-  aliases are sourced last, because the `-h` and `--help` global aliases expand inside anything sourced after them (they
-  broke `sdkman-init.sh`).
+  (tasks). Its versions come from `mise-tools.toml` (repo-only, mise format, kept current by Renovate): the template
+  reads it once (`include "mise-tools.toml" | fromToml`) and looks each tool up, so a new tool in the template, a tool
+  group or `$movable` needs a pin there too. `mise run check-pins` (also an hk step and the `mise-pins` workflow) fails
+  on a missing, `latest` or unused pin; the workflow then installs the changed pins on Linux, macOS arm64 and macOS
+  Intel, which gates Renovate's automerge. A pin bump changes the rendered config, so the install script re-runs
+  `mise install`; `mise upgrade` and `mise use -g` no longer move global tools past their pins. Renovate cannot read the
+  `java` (Temurin), `glab`, `kingfisher` and `vim` pins: bump them by hand. `.common.zsh` (sourced by `.zshenv` and
+  `.zshrc`) starts with `typeset -gU path manpath`, puts Homebrew's `bin` and `sbin` on PATH explicitly (shells that
+  skip `.zprofile` and `.zshrc` have no other route), then the GNU `gnubin` folders with a `(N)` glob qualifier, so a
+  Mac with no GNU formulae does not abort the file. Keg-only formulae are not put on PATH; the brew Java block adds
+  `openjdk@11` explicitly, and Homebrew `curl` (keg-only, newer than macOS's) keeps its own line and is installed by
+  `run_onchange_darwin-install-packages`, on request, so `brew autoremove` keeps it. `.zshrc` initialises completions
+  (`compinit`, dump rebuilt at most daily) right after `mise activate` and before `zoxide`; a new completion folder goes
+  on `fpath` in that section, above `compinit`. The aliases are sourced last, because the `-h` and `--help` global
+  aliases expand inside anything sourced after them (they broke `sdkman-init.sh`).
 - **`dot_claude/`** manages the portable parts of `~/.claude`, which must be a real directory (the standard location),
   not a symlink: chezmoi would replace a symlink with a directory. It covers (`CLAUDE.md.tmpl`, `hooks/`,
   `settings.json.tmpl`, `dot_mcp.json.tmpl`, `obsidian/*.py.tmpl`). Skills, agents, plugins and runtime data are
@@ -120,10 +126,12 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
 - **Brew tools moved to mise** are the multi-select `tools.migrate_to_mise` (plain names; mise and Homebrew use the same
   one). Candidates are an allowlist (`$movable` in `.chezmoi.toml.tmpl`) intersected with `brew list --formula`, so
   nothing is offered that is not installed. Only add a tool after proving it installs on both architectures from a
-  prebuilt binary (use an isolated `MISE_DATA_DIR` and an empty `MISE_GLOBAL_CONFIG_FILE`); mise tools backed by
-  `conda:` or an asdf plugin build or repackage software and are excluded. Chosen tools get a mise config entry and are
-  handled by the same migration script as languages (`mise install`, then a non-forcing `brew uninstall`). Like the
-  language prompts, the answer can be pre-set with `tools.migrate_to_mise = [...]` in `init-defaults.toml`.
+  prebuilt binary (use an isolated `MISE_DATA_DIR` and `MISE_CONFIG_DIR`, an empty `MISE_GLOBAL_CONFIG_FILE`, and run it
+  outside the repo, whose mise hooks install its own tools; a new tool also needs a pin in `mise-tools.toml`); mise
+  tools backed by `conda:` or an asdf plugin build or repackage software and are excluded. Chosen tools get a mise
+  config entry and are handled by the same migration script as languages (`mise install`, then a non-forcing
+  `brew uninstall`). Like the language prompts, the answer can be pre-set with `tools.migrate_to_mise = [...]` in
+  `init-defaults.toml`.
 - **Colima and local LLM runners.** The container runtime is one choice, `tools.container` (`docker` | `orbstack` |
   `colima` | `none`): exactly one, never several. The booleans under `tools.install.container.*` are derived from it for
   the existing consumers (casks, PATH, aliases). Detection finds Docker.app, OrbStack.app or a `colima` on PATH; one hit
@@ -185,15 +193,22 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   automatically on machines that answered yes to `tools.trust_taps`, so adding one is a trust decision: review the tap
   before committing it. `.chezmoi.toml.tmpl` asks that question (macOS, when groups or apps are set, default no, kept
   once answered) and `run_onchange_darwin-install-packages` runs `brew trust --formula` and `--cask` for the chosen
-  entries before `brew bundle`. A `mise` entry renders as `"<name>" = "latest"`; `name@version` pins it (the last `@`
-  that does not start an npm scope), for a package whose versions mise cannot list, such as `aqua:1password/cli`.
-  Renovate does not read `tool-groups.yaml`, so bump such a pin by hand. Language-specific dev tools (one programming
-  language) are left to projects.
+  entries before `brew bundle`. A `mise` entry renders with its version from `mise-tools.toml`; `name@version` carries
+  its own pin instead (the last `@` that does not start an npm scope), for a package whose versions neither mise nor
+  Renovate can list, such as `aqua:1password/cli`. Renovate does not read `tool-groups.yaml`, so bump such a pin by
+  hand, and leave it out of `mise-tools.toml` (the pin check calls it unused). A group tool with no build for some
+  platforms gets a `toolPlatforms` entry in `tool-groups.yaml` (`darwin`, `linux` or `<os>/<arch>`): the group loop
+  leaves it out elsewhere (`github:vladkens/macmon` is Apple Silicon only, `pkl` has no Intel Mac build), and
+  `check-pins` fails on a name no group lists. Language-specific dev tools (one programming language) are left to
+  projects.
 - **delta** is gated by `tools.enable.delta` (default true, read with `dig "tools" "enable" "delta" true .`). It gates
   the mise entries, the Rust toolchain that only exists to compile it on Intel, and the `[pager]`, `[interactive]` and
-  `[delta]` sections of the gitconfig. On Intel, delta is compiled by mise (`"cargo:git-delta"`, pinned to a version so
-  it only recompiles when bumped by hand) because there is no darwin/amd64 prebuilt; `rust` is added through mise when
-  no other manager provides rustc.
+  `[delta]` sections of the gitconfig. On Intel, delta is compiled by mise (`"cargo:git-delta"`; Renovate raises its pin
+  in a PR that is not merged automatically, so it only recompiles on a reviewed bump) because there is no darwin/amd64
+  prebuilt; `rust` is added through mise when no other manager provides rustc. aube (the `dev` group) has no Intel Mac
+  build either: there the mise config gets `[tool_alias] aube = "cargo:aube"`, so it is compiled from crates.io while
+  npm: tools still find it as `aube`, Rust is added the same way, and the install script installs Homebrew `cmake`,
+  which its build needs.
 - **Notes tools** are three independent toggles in `.chezmoi.toml.tmpl` (`tools.notes.obsidian|notion|logseq`).
   `obsidian_vault` and `logseq_graph` paths are only prompted when the matching toggle is on. Only Obsidian is consumed
   by templates so far (including a guarded `brew install --cask obsidian` when the app is missing); Notion and Logseq

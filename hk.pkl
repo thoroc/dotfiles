@@ -7,6 +7,11 @@ steps {
     ["secrets"] {
         check = "betterleaks git --pre-commit --staged --redact --no-banner --verbose"
     }
+    // Every global mise tool needs a version in mise-tools.toml; runs when a file that lists tools or pins changes
+    ["mise-pins"] {
+        glob = new Listing { "mise-tools.toml"; "dot_config/mise/config.toml.tmpl"; ".chezmoidata/tool-groups.yaml"; ".chezmoi.toml.tmpl"; ".github/scripts/check-mise-pins.sh" }
+        check = ".github/scripts/check-mise-pins.sh"
+    }
     ["format-docs"] {
         glob = "*.md"
         // dot_claude/ holds verbatim copies of files applied to ~/.claude; dot_config/finicky/ is a project with its own docs

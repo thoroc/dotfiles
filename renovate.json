@@ -1,8 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Version updates for the repo's pinned tools (mise.toml) and GitHub Actions. Dependabot keeps security alerts only.",
+  "description": "Version updates for the repo's pinned tools (mise.toml), the global tools chezmoi installs (mise-tools.toml) and GitHub Actions. Dependabot keeps security alerts only.",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "enabledManagers": ["mise", "github-actions"],
+  "mise": {
+    "managerFilePatterns": ["/(^|/)mise-tools\\.toml$/"]
+  },
   "timezone": "Europe/London",
   "schedule": ["* 22-23 * * 0", "* 0-5 * * 1"],
   "automergeSchedule": ["* 22-23 * * 0", "* 0-5 * * 1"],
@@ -25,6 +28,40 @@
       "groupSlug": "tooling-non-major",
       "automerge": true,
       "automergeType": "pr"
+    },
+    {
+      "description": "Global tools (mise-tools.toml): minor and patch updates in one PR, merged once the mise pins checks pass on every platform",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["mise-tools.toml"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "global tools (non-major)",
+      "groupSlug": "global-tools-non-major",
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Global languages, tools compiled from source, perl and sqlite: one PR, reviewed by hand (the install check skips them)",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["mise-tools.toml"],
+      "matchDepNames": ["node", "python", "go", "java", "rust", "ruby", "perl", "sqlite", "/^cargo:/"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "global languages and hand-picked tools",
+      "groupSlug": "global-languages",
+      "automerge": false
+    },
+    {
+      "description": "rumdl and betterleaks are tagged v1.2.3 while mise-tools.toml holds 1.2.3: keep the pins without the v (a wider rule would replace the tag rules Renovate already has for tools such as bun)",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["mise-tools.toml"],
+      "matchDepNames": ["rumdl", "betterleaks"],
+      "extractVersion": "^v?(?<version>.+)$"
+    },
+    {
+      "description": "The global Python stays on 3.13",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["mise-tools.toml"],
+      "matchDepNames": ["python"],
+      "allowedVersions": "<3.14"
     },
     {
       "description": "Major updates: own PR each, reviewed by hand",

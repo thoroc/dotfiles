@@ -5,6 +5,8 @@
 {{- range $g := (dig "tools" "groups" (list) .) -}}
 {{-   range (dig $g "brew" (list) $.toolGroups) }}{{ $extra = append $extra (printf "brew %q" .) }}{{ end -}}
 {{-   range (dig $g "cask" (list) $.toolGroups) }}{{ $extra = append $extra (printf "cask %q" .) }}{{ end -}}
+{{- /* aube has no Intel Mac build: mise compiles it there (see the mise config), and its build needs cmake */ -}}
+{{-   if and (eq $.chezmoi.arch "amd64") (has "aube" (dig $g "mise" (list) $.toolGroups)) }}{{ $extra = append $extra "brew \"cmake\"" }}{{ end -}}
 {{- end -}}
 {{- range (dig "tools" "apps" (list) .) }}{{ $extra = append $extra (printf "cask %q" .) }}{{ end -}}
 {{- /* Third-party tap packages (user/tap/name) of the chosen groups and apps, trusted before the bundle when
