@@ -1,131 +1,133 @@
+{{- /* Versions come from mise-tools.toml (repo-only, kept current by Renovate); a missing pin renders as latest. */ -}}
+{{- $pins := (include "mise-tools.toml" | fromToml).tools -}}
 [tools]
-"github:cli/cli" = "latest"
+"github:cli/cli" = {{ index $pins "github:cli/cli" | default "latest" | quote }}
 {{ range (dig "tools" "migrate_to_mise" (list) .) -}}
-{{ . | quote }} = "latest"
+{{ . | quote }} = {{ index $pins . | default "latest" | quote }}
 {{ end -}}
 {{ if eq (dig "tools" "prompt" "oh-my-posh" .) "oh-my-posh" -}}
-"github:JanDeDobbeleer/oh-my-posh" = "latest"
-"github:thoroc/git-mirror" = "latest"
+"github:JanDeDobbeleer/oh-my-posh" = {{ index $pins "github:JanDeDobbeleer/oh-my-posh" | default "latest" | quote }}
+"github:thoroc/git-mirror" = {{ index $pins "github:thoroc/git-mirror" | default "latest" | quote }}
 {{ end -}}
-"github:DeusData/codebase-memory-mcp" = "latest"
+"github:DeusData/codebase-memory-mcp" = {{ index $pins "github:DeusData/codebase-memory-mcp" | default "latest" | quote }}
 {{ if dig "tools" "ai" "mistral" false . -}}
-"github:mistralai/cli" = "latest"
+"github:mistralai/cli" = {{ index $pins "github:mistralai/cli" | default "latest" | quote }}
 {{ end -}}
-"github:golangci/golangci-lint" = "latest"
-"github:jmespath/jp" = "latest"
-"github:mike-engel/jwt-cli" = "latest"
-"github:minamijoyo/hcledit" = "latest"
-"github:orhun/git-cliff" = "latest"
+"github:golangci/golangci-lint" = {{ index $pins "github:golangci/golangci-lint" | default "latest" | quote }}
+"github:jmespath/jp" = {{ index $pins "github:jmespath/jp" | default "latest" | quote }}
+"github:mike-engel/jwt-cli" = {{ index $pins "github:mike-engel/jwt-cli" | default "latest" | quote }}
+"github:minamijoyo/hcledit" = {{ index $pins "github:minamijoyo/hcledit" | default "latest" | quote }}
+"github:orhun/git-cliff" = {{ index $pins "github:orhun/git-cliff" | default "latest" | quote }}
 {{/* npm: tools need a Node on PATH (any manager); skip them all when NodeJS is disabled */ -}}
 {{ if ne (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
-"npm:@dotenvx/dotenvx" = "latest"
+"npm:@dotenvx/dotenvx" = {{ index $pins "npm:@dotenvx/dotenvx" | default "latest" | quote }}
 {{ if dig "tools" "ai" "gemini" false . -}}
-"npm:@google/gemini-cli" = "latest"
+"npm:@google/gemini-cli" = {{ index $pins "npm:@google/gemini-cli" | default "latest" | quote }}
 {{ end -}}
 {{ if dig "tools" "ai" "codex" false . -}}
-"npm:@openai/codex" = "latest"
+"npm:@openai/codex" = {{ index $pins "npm:@openai/codex" | default "latest" | quote }}
 {{ end -}}
-"npm:@tobilu/qmd" = "latest"
-"npm:aislop" = "latest"
-"npm:context-mode" = "latest"
-"npm:generator-code" = "latest"
-"npm:gitlab-ci-local" = "latest"
-"npm:npm" = "latest"
-"npm:npq" = "latest"
+"npm:@tobilu/qmd" = {{ index $pins "npm:@tobilu/qmd" | default "latest" | quote }}
+"npm:aislop" = {{ index $pins "npm:aislop" | default "latest" | quote }}
+"npm:context-mode" = {{ index $pins "npm:context-mode" | default "latest" | quote }}
+"npm:generator-code" = {{ index $pins "npm:generator-code" | default "latest" | quote }}
+"npm:gitlab-ci-local" = {{ index $pins "npm:gitlab-ci-local" | default "latest" | quote }}
+"npm:npm" = {{ index $pins "npm:npm" | default "latest" | quote }}
+"npm:npq" = {{ index $pins "npm:npq" | default "latest" | quote }}
 {{ end -}}
-"pipx:virtualenv" = "latest"
-act = "latest"
+"pipx:virtualenv" = {{ index $pins "pipx:virtualenv" | default "latest" | quote }}
+"act" = {{ index $pins "act" | default "latest" | quote }}
 {{ if dig "tools" "ai" "antigravity" false . -}}
-antigravity-cli = "latest"
+"antigravity-cli" = {{ index $pins "antigravity-cli" | default "latest" | quote }}
 {{ end -}}
-ansible = "latest"
-aws-cli = "latest"
-aws-sam-cli = "latest"
-azure-cli = "latest"
-bat = "latest"
+"ansible" = {{ index $pins "ansible" | default "latest" | quote }}
+"aws-cli" = {{ index $pins "aws-cli" | default "latest" | quote }}
+"aws-sam-cli" = {{ index $pins "aws-sam-cli" | default "latest" | quote }}
+"azure-cli" = {{ index $pins "azure-cli" | default "latest" | quote }}
+"bat" = {{ index $pins "bat" | default "latest" | quote }}
 {{ $jsPm := dig "tools" "js_pm" (list "bun" "pnpm") . -}}
 {{ if has "bun" $jsPm -}}
-bun = "latest"
+"bun" = {{ index $pins "bun" | default "latest" | quote }}
 {{ end -}}
-caddy = "latest"
-cfn-lint = "latest"
-chezmoi = "latest"
+"caddy" = {{ index $pins "caddy" | default "latest" | quote }}
+"cfn-lint" = {{ index $pins "cfn-lint" | default "latest" | quote }}
+"chezmoi" = {{ index $pins "chezmoi" | default "latest" | quote }}
 {{ if has "deno" $jsPm -}}
-deno = "latest"
+"deno" = {{ index $pins "deno" | default "latest" | quote }}
 {{ end -}}
-dive = "latest"
-docker-compose = "latest"
-duckdb = "latest"
+"dive" = {{ index $pins "dive" | default "latest" | quote }}
+"docker-compose" = {{ index $pins "docker-compose" | default "latest" | quote }}
+"duckdb" = {{ index $pins "duckdb" | default "latest" | quote }}
 {{ if eq (dig "tools" "ls" "eza" .) "eza" -}}
-eza = "latest"
+"eza" = {{ index $pins "eza" | default "latest" | quote }}
 {{ end -}}
-fd = "latest"
-fnox = "latest"
-fzf = "latest"
+"fd" = {{ index $pins "fd" | default "latest" | quote }}
+"fnox" = {{ index $pins "fnox" | default "latest" | quote }}
+"fzf" = {{ index $pins "fzf" | default "latest" | quote }}
 {{ if eq (dig "lang" "golang" "manager" "mise" .) "mise" -}}
-go = "latest"
+"go" = {{ index $pins "go" | default "latest" | quote }}
 {{ end -}}
 {{ if eq (dig "lang" "java" "manager" "mise" .) "mise" -}}
-java = "temurin-11"
+"java" = {{ index $pins "java" | default "latest" | quote }}
 {{ end -}}
-jq = "latest"
+"jq" = {{ index $pins "jq" | default "latest" | quote }}
 {{ if eq (dig "tools" "ls" "eza" .) "lsd" -}}
-lsd = "latest"
+"lsd" = {{ index $pins "lsd" | default "latest" | quote }}
 {{ end -}}
 {{ if eq (dig "lang" "nodejs" "manager" "mise" .) "mise" -}}
-node = "latest"
+"node" = {{ index $pins "node" | default "latest" | quote }}
 {{ end -}}
 {{ if dig "tools" "ai" "opencode" false . -}}
-opencode = "latest"
+"opencode" = {{ index $pins "opencode" | default "latest" | quote }}
 {{ end -}}
-perl = "latest"
-pipx = "latest"
+"perl" = {{ index $pins "perl" | default "latest" | quote }}
+"pipx" = {{ index $pins "pipx" | default "latest" | quote }}
 {{ if has "pnpm" $jsPm -}}
-pnpm = "latest"
+"pnpm" = {{ index $pins "pnpm" | default "latest" | quote }}
 {{ end -}}
-prettier = "latest"
-protobuf = "latest"
+"prettier" = {{ index $pins "prettier" | default "latest" | quote }}
+"protobuf" = {{ index $pins "protobuf" | default "latest" | quote }}
 {{ if eq (dig "lang" "python" "manager" "mise" .) "mise" -}}
-python = "3.13"
+"python" = {{ index $pins "python" | default "latest" | quote }}
 {{ end -}}
-ripgrep = "latest"
+"ripgrep" = {{ index $pins "ripgrep" | default "latest" | quote }}
 {{ if dig "tools" "enable" "delta" true . -}}
 {{ if or (ne .chezmoi.arch "amd64") (ne .chezmoi.os "darwin") -}}
-delta = "latest"
+"delta" = {{ index $pins "delta" | default "latest" | quote }}
 {{ else -}}
-{{- /* no prebuilt delta for darwin/amd64: compile it with cargo. Pinned (not "latest") so mise only recompiles when this version is bumped by hand; bump it deliberately. Needs a Rust toolchain, see the rust block below. */ -}}
-"cargo:git-delta" = "0.21.2"
+{{- /* no prebuilt delta for darwin/amd64: compile it with cargo. The version comes from mise-tools.toml, where Renovate raises it in a PR that is not merged automatically, so mise only recompiles on a reviewed bump. Needs a Rust toolchain, see the rust block below. */ -}}
+"cargo:git-delta" = {{ index $pins "cargo:git-delta" | default "latest" | quote }}
 {{ end -}}
 {{ end -}}
-rumdl = "latest"
+"rumdl" = {{ index $pins "rumdl" | default "latest" | quote }}
 {{/* Intel builds delta from source, so a toolchain is required: mise installs one when no other manager (rustup, brew, other) provides rustc */ -}}
 {{ $rustManager := dig "lang" "rust" "manager" "mise" . -}}
 {{ if or (eq $rustManager "mise") (and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "amd64") (eq $rustManager "none") (dig "tools" "enable" "delta" true .)) -}}
-rust = "latest"
+"rust" = {{ index $pins "rust" | default "latest" | quote }}
 {{ end -}}
 {{ if eq (dig "lang" "ruby" "manager" "none" .) "mise" -}}
-ruby = "latest"
+"ruby" = {{ index $pins "ruby" | default "latest" | quote }}
 {{ end -}}
-semgrep = "latest"
-sqlite = "latest"
-terraform = "latest"
-terraform-docs = "latest"
-terraformer = "latest"
-terragrunt = "latest"
-terrascan = "latest"
-tflint = "latest"
-tfsec = "latest"
-tfupdate = "latest"
-tree-sitter = "latest"
-uv = "latest"
-vim = "latest"
-watchexec = "latest"
-xh = "latest"
+"semgrep" = {{ index $pins "semgrep" | default "latest" | quote }}
+"sqlite" = {{ index $pins "sqlite" | default "latest" | quote }}
+"terraform" = {{ index $pins "terraform" | default "latest" | quote }}
+"terraform-docs" = {{ index $pins "terraform-docs" | default "latest" | quote }}
+"terraformer" = {{ index $pins "terraformer" | default "latest" | quote }}
+"terragrunt" = {{ index $pins "terragrunt" | default "latest" | quote }}
+"terrascan" = {{ index $pins "terrascan" | default "latest" | quote }}
+"tflint" = {{ index $pins "tflint" | default "latest" | quote }}
+"tfsec" = {{ index $pins "tfsec" | default "latest" | quote }}
+"tfupdate" = {{ index $pins "tfupdate" | default "latest" | quote }}
+"tree-sitter" = {{ index $pins "tree-sitter" | default "latest" | quote }}
+"uv" = {{ index $pins "uv" | default "latest" | quote }}
+"vim" = {{ index $pins "vim" | default "latest" | quote }}
+"watchexec" = {{ index $pins "watchexec" | default "latest" | quote }}
+"xh" = {{ index $pins "xh" | default "latest" | quote }}
 {{ if has "yarn" $jsPm -}}
-yarn = "latest"
+"yarn" = {{ index $pins "yarn" | default "latest" | quote }}
 {{ end -}}
-yq = "latest"
-zoxide = "latest"
+"yq" = {{ index $pins "yq" | default "latest" | quote }}
+"zoxide" = {{ index $pins "zoxide" | default "latest" | quote }}
 {{/* Optional tool groups (tools.groups); the lists live in .chezmoidata/tool-groups.yaml */ -}}
 {{ $node := ne (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
 {{ range $g := (dig "tools" "groups" (list) .) -}}
@@ -135,7 +137,7 @@ zoxide = "latest"
 {{ if regexMatch "^.*[^:/@]@[^@/]+$" . -}}
 {{ regexReplaceAll "^(.*[^:/@])@[^@/]+$" . "${1}" | quote }} = {{ regexReplaceAll "^.*[^:/@]@([^@/]+)$" . "${1}" | quote }}
 {{ else -}}
-{{ . | quote }} = "latest"
+{{ . | quote }} = {{ index $pins . | default "latest" | quote }}
 {{ end -}}
 {{ end -}}
 {{ end -}}
