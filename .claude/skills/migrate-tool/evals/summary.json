@@ -1,9 +1,9 @@
 {
   "instructions_coverage": {
-    "total_instructions": 11,
-    "covered_instructions": 11,
+    "total_instructions": 12,
+    "covered_instructions": 12,
     "coverage_percentage": 100,
-    "notes": "Scenario 0 covers detection, triage, secrets and private values, one install path and the origin/main render check (i1-i4, i11); scenario 1 the backward-compatible toggle, stored-list prompting and the guarded cask (i5, i7, i10, i11); scenario 2 validation placement, .zshrc order and the darwin guard (i6, i8, i9). The scenarios are written for review; they have not been run against an agent."
+    "notes": "Scenario 0 covers detection, triage, secrets and private values, one install path with its mise pin and the origin/main render check (i1-i4, i11, i12); scenario 1 the backward-compatible toggle, stored-list prompting and the guarded cask (i5, i7, i10, i11); scenario 2 validation placement, .zshrc order and the darwin guard (i6, i8, i9). The scenarios are written for review; they have not been run against an agent."
   },
   "scenario_count": 3
 }

@@ -43,7 +43,8 @@ here. Platforms: macOS Intel, macOS arm, Linux (Debian/Ubuntu).
 3. **Choose the install path per platform** ([install paths](references/install-paths.md)). Never add an install for
    something already provided another way. If the tool is optional, add a toggle: a prompt in `.chezmoi.toml.tmpl`
    (macOS-only prompts inside the `$darwin` guard), consumers reading it with `dig` and a default equal to the old
-   behaviour, and a line in `init-defaults.example.toml`.
+   behaviour, and a line in `init-defaults.example.toml`. A mise tool also gets its exact version in `mise-tools.toml`,
+   and its template line reads the pin; `mise run check-pins` fails otherwise.
 4. **Edit the source.** Config under `dot_config/<tool>/` (chezmoi naming: `dot_`, `private_`, `executable_`,
    `symlink_`); a `.tmpl` only when it needs data, with machine paths as `{{ .chezmoi.homeDir }}`. Gate OS-specific
    content on `.chezmoi.os` and optional content in `.chezmoiignore`. Shell integration: shared env in

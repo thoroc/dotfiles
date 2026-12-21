@@ -3,7 +3,7 @@
     {
       "id": "c1",
       "criterion": "Routes api_token to fnox (or another secrets backend) and does not copy its value into the repository",
-      "max_score": 25
+      "max_score": 20
     },
     {
       "id": "c2",
@@ -13,7 +13,7 @@
     {
       "id": "c3",
       "criterion": "Leaves history.db and cache/ out of the repository (state), with an ignore entry where the folder is shared",
-      "max_score": 15
+      "max_score": 10
     },
     {
       "id": "c4",
@@ -24,6 +24,11 @@
       "id": "c5",
       "criterion": "Verifies by rendering the templates and diffing against origin/main with the same answers, and scans the diff for private values before pushing",
       "max_score": 20
+    },
+    {
+      "id": "c6",
+      "criterion": "If it installs the tool with mise, adds an exact version to mise-tools.toml (not latest) and runs mise run check-pins",
+      "max_score": 10
     },
     {
       "id": "f1",

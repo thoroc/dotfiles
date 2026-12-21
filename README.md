@@ -278,10 +278,20 @@ scans every staged change for secrets, and prettier, rumdl and doctoc run on mar
 commits each push or PR adds (the full history weekly), and [kingfisher](https://github.com/mongodb/kingfisher) on the
 full history every run, which also checks whether a secret it finds is still live.
 
-Versions in `mise.toml` and the workflow actions are pinned exactly. [Renovate](https://docs.renovatebot.com/)
-(`renovate.json`) proposes updates on Sunday nights (Europe/London) once a release is 30 days old: minor, patch and
-digest updates come as one PR that merges itself when CI passes, majors as separate PRs to review. Security fixes are
-opened immediately. hk is held at 2.0.1, the last release with an Intel macOS build.
+Versions in `mise.toml`, in `mise-tools.toml` and in the workflow actions are pinned exactly.
+[Renovate](https://docs.renovatebot.com/) (`renovate.json`) proposes updates on Sunday nights (Europe/London) once a
+release is 30 days old: minor, patch and digest updates come as one PR that merges itself when CI passes, majors as
+separate PRs to review. Security fixes are opened immediately. hk is held at 2.0.1, the last release with an Intel macOS
+build.
+
+`mise-tools.toml` holds the version of every global tool written to `~/.config/mise/config.toml` (base tools, tool
+groups, languages and the move-to-mise list). Renovate groups its minor and patch updates in one PR, which merges itself
+once the `mise pins` workflow has installed each changed version on Linux, macOS arm64 and macOS Intel. Languages, tools
+compiled from source (`cargo:`), perl and sqlite come in a second PR to review by hand; Python stays on 3.13. Renovate
+cannot read the Java (Temurin 11), `glab`, `kingfisher` and `vim` pins; bump those by hand, with `mise latest <tool>`
+for the version (`mise latest java@temurin-11` for Java). After a merge, `chezmoi apply` writes the new versions and
+runs `mise install`. `mise upgrade` and `mise use -g` do not move global tools past their pins any more; to drop the
+versions they replace, run `mise prune`.
 
 ## GitHub tokens
 
