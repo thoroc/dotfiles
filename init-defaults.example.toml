@@ -30,6 +30,9 @@ editors = ["visual-studio-code"]
 # Groups: "shell", "git", "lint", "lsp", "ai", "cloud", "containers", "security", "dev", "work"
 # groups = ["shell", "git"]
 # apps = ["rectangle", "maccy"]
+# Trust the Homebrew packages from third-party taps in the chosen groups and apps (user/tap/name entries, such as
+# oktadeveloper/tap/okta) before brew bundle; Homebrew skips untrusted taps. Asked on macOS when groups or apps are set.
+# trust_taps = false
 
 [tools.ai]
 claude = false
