@@ -33,7 +33,10 @@
 "npm:@openai/codex" = {{ index $pins "npm:@openai/codex" | default "latest" | quote }}
 {{ end -}}
 "npm:@tobilu/qmd" = {{ index $pins "npm:@tobilu/qmd" | default "latest" | quote }}
-"npm:aislop" = {{ index $pins "npm:aislop" | default "latest" | quote }}
+{{/* aislop depends on expo-doctor@~1.20.6 (as expo-doctor-node20). Expo published 1.20.6 by hand, without the
+     provenance its 1.21 releases carry, so aube's trust policy refuses it as a downgrade. Reviewed 21-12-2026: it is the
+     sdk-57 release, built from a commit in expo/expo. Only that exact version is excused. */ -}}
+"npm:aislop" = { version = {{ index $pins "npm:aislop" | default "latest" | quote }}, trust_policy_excludes = ["expo-doctor@1.20.6"] }
 "npm:context-mode" = {{ index $pins "npm:context-mode" | default "latest" | quote }}
 "npm:generator-code" = {{ index $pins "npm:generator-code" | default "latest" | quote }}
 "npm:gitlab-ci-local" = {{ index $pins "npm:gitlab-ci-local" | default "latest" | quote }}
