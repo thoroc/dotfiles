@@ -6,6 +6,7 @@
 - [Which files zsh reads, and when](#which-files-zsh-reads-and-when)
 - [The macOS twist: path_helper](#the-macos-twist-path_helper)
 - [How this repo lays the files out](#how-this-repo-lays-the-files-out)
+- [Apps that miss the shell's `PATH`](#apps-that-miss-the-shells-path)
 - [Further reading](#further-reading)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -76,6 +77,15 @@ zsh -o sourcetrace -lic exit 2>&1 | grep sourcetrace
 ```
 
 Drop the `-l` to see an interactive shell that is not a login shell.
+
+## Apps that miss the shell's `PATH`
+
+At start, the Claude desktop app runs one login shell to read its environment and gives up after 5 seconds. A slow start
+then leaves the sessions opened at that moment without mise's tools, so hooks fail with `node: command not found`.
+
+`~/.local/bin` holds links to mise's latest `node`, `npx`, `aislop`, `uv` and `uvx` (`dot_local/bin/symlink_*.tmpl`),
+because the app searches that folder even when it could not read the shell. In a normal shell mise's own folders come
+first, so a project's pinned version still wins.
 
 ## Further reading
 
