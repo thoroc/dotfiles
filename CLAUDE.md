@@ -55,6 +55,9 @@ markdown: prettier (`--prose-wrap always`), rumdl, and doctoc for TOCs. There is
   when an Obsidian script gains an import.
 - **`Brewfile`** at the repo root is the full static package list, separate from the toggle-driven inline bundle in
   `install-packages`. Custom-tap formulae have been migrating to the mise github backend (see git log).
+- **`dot_local/bin/`** (macOS only) holds links to mise's latest `node`, `npx`, `aislop`, `uv` and `uvx`, for apps that
+  start without the shell's `PATH`; `docs/ZSH_ON_MAC.md` says why. `.chezmoiignore` drops the ones mise does not
+  install.
 - **`dot_config/`** holds tool configs: `zsh` (aliases, functions, profile, env, rc), `gitconfig` (main plus
   github/gitlab includes, global gitignore), `mise`, `oh-my-posh`, `lsd`, `fnox`. `mise/config.toml` is the global tool
   list (the user's installed CLIs) and sets a 7-day upgrade cooloff; do not confuse it with the repo-local `mise.toml`

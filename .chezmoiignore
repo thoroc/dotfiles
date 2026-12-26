@@ -18,6 +18,18 @@ renovate.json
 Library
 {{ end -}}
 
+# Links to mise's tools for apps that start without the shell's PATH (macOS, and only for the tools mise installs)
+{{ if ne .chezmoi.os "darwin" -}}
+.local/bin
+{{ end -}}
+{{ if ne (dig "lang" "nodejs" "manager" "mise" .) "mise" -}}
+.local/bin/node
+{{ end -}}
+{{ if eq (dig "lang" "nodejs" "manager" "mise" .) "none" -}}
+.local/bin/npx
+.local/bin/aislop
+{{ end -}}
+
 # fnox on Linux needs an age recipient (secrets.age_recipient); without one there is nothing valid to write
 {{ if and (ne .chezmoi.os "darwin") (not (dig "secrets" "age_recipient" "" .)) -}}
 .config/fnox
