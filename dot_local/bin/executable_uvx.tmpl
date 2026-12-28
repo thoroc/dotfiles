@@ -1,0 +1,2 @@
+{{- $arch := "x86_64" }}{{ if eq .chezmoi.arch "arm64" }}{{ $arch = "aarch64" }}{{ end -}}
+{{- template "tool-fallback.sh" (dict "tool" "uvx" "latest" (printf "%s/.local/share/mise/installs/uv/latest/uv-%s-apple-darwin/uvx" .chezmoi.homeDir $arch)) -}}

@@ -83,9 +83,12 @@ Drop the `-l` to see an interactive shell that is not a login shell.
 At start, the Claude desktop app runs one login shell to read its environment and gives up after 5 seconds. A slow start
 then leaves the sessions opened at that moment without mise's tools, so hooks fail with `node: command not found`.
 
-`~/.local/bin` holds links to mise's latest `node`, `npx`, `aislop`, `uv` and `uvx` (`dot_local/bin/symlink_*.tmpl`),
-because the app searches that folder even when it could not read the shell. In a normal shell mise's own folders come
-first, so a project's pinned version still wins.
+`~/.local/bin` holds small scripts for `node`, `npx`, `aislop`, `uv` and `uvx` (`dot_local/bin/`, all from
+`.chezmoitemplates/tool-fallback.sh`), because the app searches that folder even when it could not read the shell. Each
+script runs the next copy of the tool on `PATH`, and mise's latest only when there is none.
+
+They are scripts and not links because `.common.zsh` puts `~/.local/bin` first in every new zsh. A link there would win
+over a project's pinned version in any zsh script.
 
 ## Further reading
 

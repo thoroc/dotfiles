@@ -18,7 +18,7 @@ renovate.json
 Library
 {{ end -}}
 
-# Links to mise's tools for apps that start without the shell's PATH (macOS, and only for the tools mise installs)
+# Fallback scripts for mise's tools, for apps that start without the shell's PATH (macOS, and only for the tools mise installs)
 {{ if ne .chezmoi.os "darwin" -}}
 .local/bin
 {{ end -}}
